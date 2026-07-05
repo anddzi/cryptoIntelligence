@@ -1,0 +1,60 @@
+[project]
+name = "crypto-intelligence-terminal-backend"
+version = "0.1.0"
+description = "Backend for the Crypto Intelligence Terminal — read-only decision-support platform. Phase 1: Backend Foundation."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115.6,<0.116",
+    "uvicorn[standard]>=0.34.0,<0.35",
+    "pydantic>=2.10.3,<3",
+    "pydantic-settings>=2.7.0,<3",
+    "sqlalchemy[asyncio]>=2.0.36,<2.1",
+    "asyncpg>=0.30.0,<0.31",
+    "psycopg[binary]>=3.2.3,<3.3",
+    "alembic>=1.14.0,<1.15",
+    "redis>=5.2.1,<6",
+    "celery>=5.4.0,<5.5",
+    "cryptography>=44.0.0,<45",
+    "httpx>=0.28.1,<0.29",
+    "ccxt>=4.4.0,<5",
+    "pandas>=2.2.3,<3",
+    "numpy>=2.0,<3",
+    "feedparser>=6.0.11,<7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.25.0",
+    "httpx>=0.28.1",
+    "aiosqlite>=0.20.0",
+    "fakeredis>=2.26.2",
+    "ruff>=0.8.4",
+    "mypy>=1.14.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning:celery.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency-injection idiom
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+ignore_missing_imports = true
+exclude = ["alembic/"]

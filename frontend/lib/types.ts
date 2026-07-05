@@ -1,0 +1,223 @@
+export type ScreenerRow = {
+  asset_id: string;
+  symbol: string;
+  name: string;
+  image_url: string | null;
+  price: number | null;
+  price_change_1h: number | null;
+  price_change_24h: number | null;
+  price_change_7d: number | null;
+  volume_24h: number | null;
+  market_cap: number | null;
+  fdv: number | null;
+  volume_market_cap_ratio: number | null;
+  technical_score: number | null;
+  overall_score: number | null;
+  risk_flags: string[];
+  status: string | null;
+  in_watchlist: boolean;
+};
+
+export type ScreenerResponse = { rows: ScreenerRow[]; total: number };
+
+export type MarketOverview = {
+  total_market_cap: number | null;
+  total_volume_24h: number | null;
+  btc_dominance: number | null;
+  assets_tracked: number;
+  market_regime: string;
+  top_gainers: { symbol: string; name: string; price: number | null; price_change_24h: number | null }[];
+  top_losers: { symbol: string; name: string; price: number | null; price_change_24h: number | null }[];
+  last_sync: string | null;
+};
+
+export type WatchlistItem = {
+  asset_id: string;
+  symbol: string;
+  name: string;
+  image_url: string | null;
+  price: number | null;
+  price_change_24h: number | null;
+  note: string | null;
+  added_at: string | null;
+};
+
+export type AssetDetail = {
+  asset: {
+    id: string;
+    symbol: string;
+    name: string;
+    category: string | null;
+    market_cap_rank: number | null;
+    market_cap: number | null;
+    fdv: number | null;
+    circulating_supply: number | null;
+    max_supply: number | null;
+    image_url: string | null;
+    homepage_url: string | null;
+  };
+  ticker: {
+    price_usd: number | null;
+    market_cap: number | null;
+    fdv: number | null;
+    volume_24h: number | null;
+    price_change_1h: number | null;
+    price_change_24h: number | null;
+    price_change_7d: number | null;
+    volume_market_cap_ratio: number | null;
+    volume_data_stale: boolean;
+    created_at: string | null;
+  } | null;
+  canonical_source: { exchange: string; pair: string } | null;
+  in_watchlist: boolean;
+  risk_flags: string[];
+  market_regime: string;
+  status: string | null;
+  main_reason: string | null;
+};
+
+export type Integration = {
+  provider: string;
+  display_name: string;
+  why_needed: string;
+  required_for_mvp: boolean;
+  deferred: boolean;
+  tier: string;
+  secret_fields: string[];
+  enabled: boolean;
+  status: string;
+  has_key: boolean;
+  masked_key: string | null;
+  last_successful_sync: string | null;
+  last_error: string | null;
+};
+
+export type TechnicalData = {
+  symbol: string;
+  timeframe: string;
+  timestamp: string | null;
+  technical_score: number;
+  trend: string;
+  momentum: string;
+  volatility: string;
+  volume_state: string;
+  indicators: Record<string, number | null>;
+  support_levels: number[];
+  resistance_levels: number[];
+  risk_flags: string[];
+  explanation: string[];
+  penalties: string[];
+};
+
+export type CandleSeries = {
+  symbol: string;
+  exchange: string | null;
+  pair: string | null;
+  timeframe: string;
+  candles: { timestamp: string; open: number; high: number; low: number; close: number; volume: number | null }[];
+};
+
+export type NewsEvent = {
+  event_id: string;
+  title: string;
+  event_type: string | null;
+  sentiment: string | null;
+  impact_score: number | null;
+  confidence_score: number | null;
+  is_confirmed: boolean;
+  is_rumor: boolean;
+  primary_source: string | null;
+  sources_count: number;
+  first_seen_at: string | null;
+  last_seen_at: string | null;
+  affected_assets: { symbol: string; relevance: number | null; reason: string | null }[];
+};
+
+export type ScoreData = {
+  symbol: string;
+  timestamp: string;
+  technical_score: number | null;
+  fundamental_score: number | null;
+  news_score: number | null;
+  liquidity_score: number | null;
+  risk_score: number | null;
+  confidence_score: number | null;
+  overall_score: number | null;
+  status: string | null;
+  main_reason: string | null;
+  components_included: string[];
+  required_confirmation: string[];
+  risk_flags: string[];
+  explanation: Record<string, unknown> & { caps_applied?: string[]; validation_note?: string };
+};
+
+export type TopScoreRow = {
+  symbol: string;
+  name: string;
+  overall_score: number | null;
+  status: string | null;
+  confidence_score: number | null;
+  risk_score: number | null;
+  main_reason: string | null;
+};
+
+export type DeepAnalysisOutput = {
+  asset: string;
+  status: string;
+  confidence: number;
+  summary: string;
+  bullish_factors: string[];
+  bearish_factors: string[];
+  risk_factors: string[];
+  missing_data: string[];
+  what_to_watch: string[];
+  invalidation_conditions: string[];
+  time_horizon: string;
+  market_regime_context: string;
+  decision_support_note: string;
+  _meta?: {
+    status_clamped: boolean;
+    ai_proposed_status: string | null;
+    deterministic_status: string | null;
+    forbidden_language_sanitized: boolean;
+    model: string;
+  };
+};
+
+export type DeepAnalysisResponse = {
+  analysis_id: string;
+  cached: boolean;
+  output: DeepAnalysisOutput;
+  token_usage: { input_tokens?: number; output_tokens?: number; estimated_cost_usd?: number };
+};
+
+export type AiUsage = {
+  calls_today: number;
+  estimated_cost_today_usd: number;
+  daily_budget_usd: number;
+  remaining_budget_usd: number;
+  calls_this_hour: number;
+  hourly_cap: number;
+  model: string;
+  deep_analysis_enabled: boolean;
+};
+
+export type AlertRule = {
+  alert_id: string;
+  asset_symbol: string | null;
+  alert_type: string;
+  condition: Record<string, unknown>;
+  enabled: boolean;
+  cooldown_minutes: number;
+  last_triggered_at: string | null;
+  created_at: string | null;
+};
+
+export type AlertEventItem = {
+  event_id: string;
+  asset_symbol: string | null;
+  triggered_at: string;
+  title: string;
+  message: string;
+  severity: string;
+};
