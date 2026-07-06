@@ -26,6 +26,7 @@ from app.models.asset import Asset, AssetProviderMapping
 from app.models.integration import Integration
 from app.models.market_ticker import MarketTicker
 from app.models.watchlist_item import WatchlistItem
+from app.services.asset_classifier import classify, skipped_for_candles
 from app.services.usage_service import record_usage
 
 logger = logging.getLogger(__name__)
@@ -102,6 +103,7 @@ async def sync_markets(
         asset.max_supply = _to_float(item.get("max_supply"))
         asset.market_cap_rank = item.get("market_cap_rank")
         asset.image_url = item.get("image")
+        asset.asset_class = classify(symbol, name)
         asset.is_active = True
         await session.flush()
 
@@ -156,7 +158,7 @@ async def sync_markets(
 
 async def _get_or_resolve_canonical(
     session: AsyncSession, adapter: CCXTPublicAdapter, asset: Asset
-) -> tuple[str, str] | None:
+) -> tuple[tuple[str, str] | None, AssetProviderMapping]:
     mapping = (
         await session.execute(
             select(AssetProviderMapping).where(
@@ -167,21 +169,23 @@ async def _get_or_resolve_canonical(
     ).scalar_one_or_none()
     if mapping is not None:
         if mapping.exchange and mapping.provider_symbol:
-            return mapping.exchange, mapping.provider_symbol
-        return None  # previously resolved as "not listed on priority venues"
+            return (mapping.exchange, mapping.provider_symbol), mapping
+        return None, mapping  # cached negative resolution
 
     resolved = await adapter.resolve_canonical_pair(asset.symbol)
-    session.add(
-        AssetProviderMapping(
-            asset_id=asset.id,
-            provider="ccxt_canonical",
-            provider_asset_id=asset.symbol.upper(),
-            provider_symbol=resolved[1] if resolved else None,
-            exchange=resolved[0] if resolved else None,
-        )
+    mapping = AssetProviderMapping(
+        asset_id=asset.id,
+        provider="ccxt_canonical",
+        provider_asset_id=asset.symbol.upper(),
+        provider_symbol=resolved[1] if resolved else None,
+        exchange=resolved[0] if resolved else None,
+        meta={}
+        if resolved
+        else {"skip_reason": "not_listed_on_priority_exchanges"},
     )
+    session.add(mapping)
     await session.flush()
-    return resolved
+    return resolved, mapping
 
 
 def _candle_insert(dialect_name: str) -> Any:
@@ -237,16 +241,41 @@ async def sync_candles(
         (await session.execute(select(WatchlistItem.asset_id))).scalars().all()
     )
 
+    # Preload all priority-exchange markets ONCE — later checks are
+    # cache-only, so unsupported pairs skip in microseconds instead of
+    # timing out per fetch (Phase 9.5 block H).
+    await adapter.preload_markets()
+
     candles_written = 0
     assets_skipped = 0
+    stablecoins_skipped = 0
+    invalid_pairs = 0
+    fetch_failures = 0
     api_calls = 0
 
     for index, asset in enumerate(assets):
-        resolved = await _get_or_resolve_canonical(session, adapter, asset)
+        if skipped_for_candles(asset.asset_class):
+            stablecoins_skipped += 1
+            continue
+
+        resolved, mapping = await _get_or_resolve_canonical(session, adapter, asset)
         if resolved is None:
             assets_skipped += 1
             continue
         exchange, pair = resolved
+
+        # Validate the cached pair against freshly loaded markets — a pair
+        # delisted since resolution must not trigger slow failing fetches.
+        if not adapter.pair_available(exchange, pair):
+            invalid_pairs += 1
+            mapping.exchange = None
+            mapping.provider_symbol = None
+            mapping.meta = {
+                **(mapping.meta or {}),
+                "skip_reason": "pair_no_longer_listed",
+                "previous_pair": f"{exchange}:{pair}",
+            }
+            continue
 
         tier1 = index < settings.universe.top_n_tier1 or asset.id in watchlist_ids
         timeframes = (
@@ -260,7 +289,8 @@ async def sync_candles(
                     limit=settings.universe.initial_candle_history,
                 )
             except Exception:
-                logger.warning(
+                fetch_failures += 1
+                logger.debug(
                     "OHLCV fetch failed for %s %s %s", exchange, pair, timeframe
                 )
                 await record_usage(session, "ccxt", requests=1, errors=1)
@@ -288,11 +318,17 @@ async def sync_candles(
 
     if api_calls:
         await record_usage(session, "ccxt", requests=api_calls)
+    if fetch_failures:
+        # One aggregate line instead of per-pair noise.
+        logger.warning("Candle sync: %d OHLCV fetches failed", fetch_failures)
     await _mark_provider_synced(session, "ccxt")
     await session.commit()
     return {
         "records_processed": candles_written,
         "candles_written": candles_written,
         "assets_skipped_no_canonical": assets_skipped,
+        "stablecoins_skipped": stablecoins_skipped,
+        "invalid_pairs": invalid_pairs,
+        "fetch_failures": fetch_failures,
         "api_calls": api_calls,
     }

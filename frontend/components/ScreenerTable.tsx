@@ -8,6 +8,8 @@ import { fmtPct, fmtUsd, pctClass } from "@/lib/format";
 import type { ScreenerRow } from "@/lib/types";
 import { RiskFlags } from "@/components/RiskFlags";
 import { StatusBadge } from "@/components/StatusBadge";
+import { AssetClassBadge } from "@/components/AssetClassBadge";
+import { SCORE_EXPLAIN } from "@/lib/glossary";
 
 const HEADERS: { key: string; label: string; sortable?: boolean }[] = [
   { key: "star", label: "" },
@@ -18,9 +20,11 @@ const HEADERS: { key: string; label: string; sortable?: boolean }[] = [
   { key: "price_change_7d", label: "7d %", sortable: true },
   { key: "volume_24h", label: "Volume 24h", sortable: true },
   { key: "market_cap", label: "Market Cap", sortable: true },
-  { key: "tech", label: "Tech" },
-  { key: "overall", label: "Score" },
-  { key: "flags", label: "Risk" },
+  { key: "technical_score", label: "Tech", sortable: true },
+  { key: "overall_score", label: "Score", sortable: true },
+  { key: "liquidity_score", label: "Liq", sortable: true },
+  { key: "risk_score", label: "Risk", sortable: true },
+  { key: "flags", label: "Warnings" },
   { key: "status", label: "Status" },
 ];
 
@@ -75,7 +79,7 @@ export function ScreenerTable({
         <tbody className="divide-y divide-terminal-border">
           {rows.map((row) => (
             <tr key={row.asset_id} className="hover:bg-terminal-panel/60">
-              <td className="px-3 py-2">
+              <td className="px-3.5 py-3">
                 <button
                   onClick={() => toggleWatch.mutate(row)}
                   title={row.in_watchlist ? "Remove from watchlist" : "Add to watchlist"}
@@ -84,19 +88,20 @@ export function ScreenerTable({
                   ★
                 </button>
               </td>
-              <td className="px-3 py-2">
+              <td className="px-3.5 py-3">
                 <Link href={`/assets/${row.symbol}`} className="font-medium hover:text-terminal-accent">
                   {row.symbol}
                 </Link>{" "}
-                <span className="text-gray-500">{row.name}</span>
+                <span className="text-gray-500">{row.name}</span>{" "}
+                <AssetClassBadge assetClass={row.asset_class} />
               </td>
-              <td className="px-3 py-2">{fmtUsd(row.price, false)}</td>
-              <td className={`px-3 py-2 ${pctClass(row.price_change_1h)}`}>{fmtPct(row.price_change_1h)}</td>
-              <td className={`px-3 py-2 ${pctClass(row.price_change_24h)}`}>{fmtPct(row.price_change_24h)}</td>
-              <td className={`px-3 py-2 ${pctClass(row.price_change_7d)}`}>{fmtPct(row.price_change_7d)}</td>
-              <td className="px-3 py-2">{fmtUsd(row.volume_24h)}</td>
-              <td className="px-3 py-2">{fmtUsd(row.market_cap)}</td>
-              <td className="px-3 py-2">
+              <td className="px-3.5 py-3">{fmtUsd(row.price, false)}</td>
+              <td className={`px-3.5 py-3 ${pctClass(row.price_change_1h)}`}>{fmtPct(row.price_change_1h)}</td>
+              <td className={`px-3.5 py-3 ${pctClass(row.price_change_24h)}`}>{fmtPct(row.price_change_24h)}</td>
+              <td className={`px-3.5 py-3 ${pctClass(row.price_change_7d)}`}>{fmtPct(row.price_change_7d)}</td>
+              <td className="px-3.5 py-3">{fmtUsd(row.volume_24h)}</td>
+              <td className="px-3.5 py-3">{fmtUsd(row.market_cap)}</td>
+              <td className="px-3.5 py-3">
                 {row.technical_score != null ? (
                   <span
                     className={
@@ -113,11 +118,37 @@ export function ScreenerTable({
                   <span className="text-gray-600">—</span>
                 )}
               </td>
-              <td className="px-3 py-2 font-semibold">
+              <td className="px-3.5 py-3 font-semibold">
                 {row.overall_score ?? <span className="font-normal text-gray-600">—</span>}
               </td>
-              <td className="px-3 py-2"><RiskFlags flags={row.risk_flags} /></td>
-              <td className="px-3 py-2"><StatusBadge status={row.status} /></td>
+              <td className="px-3.5 py-3">
+                {row.liquidity_score != null ? (
+                  <span className={row.liquidity_score >= 60 ? "text-slate-200" : "text-orange-300"}>
+                    {row.liquidity_score}
+                  </span>
+                ) : (
+                  <span className="text-gray-600">—</span>
+                )}
+              </td>
+              <td className="px-3.5 py-3">
+                {row.risk_score != null ? (
+                  <span
+                    className={
+                      row.risk_score > 70
+                        ? "text-red-400"
+                        : row.risk_score > 40
+                          ? "text-orange-300"
+                          : "text-slate-300"
+                    }
+                  >
+                    {row.risk_score}
+                  </span>
+                ) : (
+                  <span className="text-gray-600">—</span>
+                )}
+              </td>
+              <td className="px-3.5 py-3"><RiskFlags flags={row.risk_flags} /></td>
+              <td className="px-3.5 py-3"><StatusBadge status={row.status} /></td>
             </tr>
           ))}
           {rows.length === 0 && (

@@ -1,4 +1,5 @@
 export type ScreenerRow = {
+  asset_class: string;
   asset_id: string;
   symbol: string;
   name: string;
@@ -13,6 +14,12 @@ export type ScreenerRow = {
   volume_market_cap_ratio: number | null;
   technical_score: number | null;
   overall_score: number | null;
+  liquidity_score: number | null;
+  risk_score: number | null;
+  trend_state: string | null;
+  momentum_state: string | null;
+  volume_state: string | null;
+  has_recent_news: boolean;
   risk_flags: string[];
   status: string | null;
   in_watchlist: boolean;
@@ -43,6 +50,7 @@ export type WatchlistItem = {
 };
 
 export type AssetDetail = {
+  asset_class: string;
   asset: {
     id: string;
     symbol: string;
@@ -149,6 +157,15 @@ export type ScoreData = {
   required_confirmation: string[];
   risk_flags: string[];
   explanation: Record<string, unknown> & { caps_applied?: string[]; validation_note?: string };
+  summary: {
+    what?: string;
+    why?: string;
+    hard_limits?: string[];
+    working_for?: string[];
+    working_against?: string[];
+    needs_confirmation?: string[];
+    missing?: string[];
+  };
 };
 
 export type TopScoreRow = {
@@ -220,4 +237,48 @@ export type AlertEventItem = {
   title: string;
   message: string;
   severity: string;
+};
+
+export type AttentionMover = {
+  symbol: string;
+  name: string;
+  price_usd: number | null;
+  price_change_24h: number;
+  volume_24h: number;
+};
+
+export type AttentionData = {
+  top_liquid_movers: AttentionMover[];
+  high_risk_pumps: { symbol: string; risk_score: number | null; status: string | null; main_reason: string | null }[];
+  improving_technical: { symbol: string; technical_score: number; delta: number }[];
+  high_impact_news: NewsEvent[];
+  watchlist_changes: { symbol: string; from_status: string | null; to_status: string | null }[];
+  recent_alerts: AlertEventItem[];
+};
+
+export type DataStatusData = {
+  last_market_sync: string | null;
+  last_candle_sync: string | null;
+  last_news_sync: string | null;
+  last_score_calculation: string | null;
+  last_technical_calculation: string | null;
+  last_alert_evaluation: string | null;
+  tracked_assets: number;
+  stablecoins_excluded_from_setups: number;
+  candles_loaded: number;
+  skipped_pairs: number;
+  skip_reasons: Record<string, number>;
+  provider_warnings: { provider: string; error: string }[];
+};
+
+export type JobRunItem = {
+  job_name: string;
+  label: string;
+  status: string;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_ms: number | null;
+  provider: string | null;
+  records_processed: number | null;
+  error_message: string | null;
 };

@@ -16,11 +16,13 @@ from app.api.routes import (
     alerts,
     assets,
     candles,
+    dashboard,
     health,
     integrations,
     market,
     news,
     scores,
+    system,
     technical,
     watchlist,
 )
@@ -93,6 +95,8 @@ def create_app() -> FastAPI:
     app.include_router(scores.router)
     app.include_router(ai.router)
     app.include_router(alerts.router)
+    app.include_router(dashboard.router)
+    app.include_router(system.router)
     app.include_router(watchlist.router)
     return app
 

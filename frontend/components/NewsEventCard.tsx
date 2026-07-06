@@ -1,52 +1,73 @@
 import Link from "next/link";
+import { WHY_IT_MATTERS } from "@/lib/glossary";
 import type { NewsEvent } from "@/lib/types";
+import { Pill } from "@/components/ui";
 
-const SENTIMENT: Record<string, string> = {
-  bullish: "text-emerald-400",
-  bearish: "text-red-400",
-  mixed: "text-yellow-400",
-  neutral: "text-gray-400",
+const SENTIMENT_TONE: Record<string, "good" | "bad" | "watch" | "neutral"> = {
+  bullish: "good",
+  bearish: "bad",
+  mixed: "watch",
+  neutral: "neutral",
 };
 
+function stamp(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+}
+
 export function NewsEventCard({ event }: { event: NewsEvent }) {
+  const why = WHY_IT_MATTERS[event.event_type ?? "other"];
   return (
-    <div className="rounded-lg border border-terminal-border bg-terminal-panel p-4">
-      <div className="mb-1 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide">
-        <span className="rounded bg-gray-800 px-1.5 py-0.5 text-gray-300">
-          {event.event_type?.replace(/_/g, " ") ?? "other"}
-        </span>
+    <article className="rounded-xl border border-terminal-border bg-terminal-panel p-5">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Pill tone="neutral">{(event.event_type ?? "other").replace(/_/g, " ")}</Pill>
         {event.is_confirmed ? (
-          <span className="rounded bg-emerald-950 px-1.5 py-0.5 text-emerald-400">
-            confirmed · {event.sources_count} sources
-          </span>
+          <Pill tone="good" title={`${event.sources_count} independent source(s)`}>
+            confirmed · {event.sources_count} src
+          </Pill>
         ) : event.is_rumor ? (
-          <span className="rounded bg-orange-950 px-1.5 py-0.5 text-orange-400">rumor only</span>
+          <Pill tone="risk" title="Rumor markers detected and no confirmation — treat as attention, not fact.">
+            rumor only
+          </Pill>
         ) : (
-          <span className="rounded bg-gray-900 px-1.5 py-0.5 text-gray-500">unconfirmed</span>
+          <Pill tone="neutral">unconfirmed</Pill>
         )}
-        <span className={SENTIMENT[event.sentiment ?? "neutral"]}>{event.sentiment}</span>
-        <span className="ml-auto text-gray-500">
-          impact {event.impact_score ?? "—"} · conf {event.confidence_score ?? "—"}
+        {event.sentiment && (
+          <Pill tone={SENTIMENT_TONE[event.sentiment] ?? "neutral"}>{event.sentiment}</Pill>
+        )}
+        <span className="ml-auto text-sm text-slate-500 tabular">
+          impact <span className="font-semibold text-slate-300">{event.impact_score ?? "—"}</span>
+          {" · "}conf <span className="font-semibold text-slate-300">{event.confidence_score ?? "—"}</span>
         </span>
       </div>
-      <p className="text-sm">{event.title}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+
+      <p className="text-[16px] font-medium leading-snug text-slate-100">{event.title}</p>
+
+      {why && (
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+          <span className="font-semibold text-slate-500">Why it matters: </span>
+          {why}
+        </p>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
         {event.primary_source && <span>{event.primary_source}</span>}
-        {event.last_seen_at && (
-          <span>{new Date(event.last_seen_at).toISOString().slice(0, 16).replace("T", " ")} UTC</span>
-        )}
-        <span className="ml-auto flex gap-1">
+        <span title={`First seen ${stamp(event.first_seen_at)}`}>
+          updated {stamp(event.last_seen_at)}
+        </span>
+        <span className="ml-auto flex gap-1.5">
           {event.affected_assets.map((asset) => (
             <Link
               key={asset.symbol}
               href={`/assets/${asset.symbol}`}
-              className="rounded border border-terminal-border px-1.5 py-0.5 text-terminal-accent hover:bg-terminal-bg"
+              title={asset.reason ?? undefined}
+              className="rounded-md border border-terminal-border px-2 py-0.5 font-medium text-sky-300 hover:bg-ink-800"
             >
               {asset.symbol}
             </Link>
           ))}
         </span>
       </div>
-    </div>
+    </article>
   );
 }

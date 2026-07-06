@@ -8,6 +8,7 @@ land with the Scoring Engine (Phase 7), which is why ``status`` stays null.
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, and_, func, or_, select
@@ -16,7 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.core.errors import APIError
 from app.models.asset import Asset, AssetProviderMapping
+from app.models.asset_score import AssetScore
 from app.models.market_ticker import MarketTicker
+from app.models.news import NewsEvent, NewsEventAsset
+from app.models.technical import TechnicalScore
 from app.models.watchlist_item import WatchlistItem
 from app.schemas.asset import (
     AssetDetailOut,
@@ -27,15 +31,63 @@ from app.schemas.asset import (
 )
 from app.schemas.market import MarketOverviewOut, MoverOut, ScreenerOut, ScreenerRow
 
-_SORTABLE = {
-    "market_cap": "ticker",
-    "volume_24h": "ticker",
-    "price": "ticker_price",
-    "price_change_1h": "ticker",
-    "price_change_24h": "ticker",
-    "price_change_7d": "ticker",
-    "symbol": "asset",
+_TICKER_SORTS = {
+    "market_cap", "volume_24h", "price", "price_change_1h",
+    "price_change_24h", "price_change_7d", "volume_market_cap_ratio",
 }
+_SCORE_SORTS = {"overall_score", "liquidity_score", "risk_score", "confidence_score"}
+_TECH_SORTS = {"technical_score"}
+_SORTABLE = _TICKER_SORTS | _SCORE_SORTS | _TECH_SORTS | {"symbol"}
+
+_TREND_STATES = {"bullish", "bearish", "sideways", "unknown"}
+_MOMENTUM_STATES = {"strong", "weak", "neutral", "overbought", "oversold", "unknown"}
+_VOLUME_STATES = {"spike", "above_average", "normal", "below_average", "unknown"}
+
+
+def _latest_score_subquery() -> Any:
+    latest = (
+        select(
+            AssetScore.asset_id.label("asset_id"),
+            func.max(AssetScore.timestamp).label("max_ts"),
+        )
+        .group_by(AssetScore.asset_id)
+        .subquery()
+    )
+    return (
+        select(AssetScore)
+        .join(
+            latest,
+            and_(
+                AssetScore.asset_id == latest.c.asset_id,
+                AssetScore.timestamp == latest.c.max_ts,
+            ),
+        )
+        .subquery()
+    )
+
+
+def _latest_tech_subquery(timeframe: str = "4h") -> Any:
+    latest = (
+        select(
+            TechnicalScore.asset_id.label("asset_id"),
+            func.max(TechnicalScore.timestamp).label("max_ts"),
+        )
+        .where(TechnicalScore.timeframe == timeframe)
+        .group_by(TechnicalScore.asset_id)
+        .subquery()
+    )
+    return (
+        select(TechnicalScore)
+        .join(
+            latest,
+            and_(
+                TechnicalScore.asset_id == latest.c.asset_id,
+                TechnicalScore.timestamp == latest.c.max_ts,
+            ),
+        )
+        .where(TechnicalScore.timeframe == timeframe)
+        .subquery()
+    )
 
 
 def _latest_ticker_subquery() -> Any:
@@ -49,10 +101,22 @@ def _latest_ticker_subquery() -> Any:
     )
 
 
-def _base_query() -> Select[Any]:
+def _base_query(scores: Any, tech: Any) -> Select[Any]:
     latest = _latest_ticker_subquery()
     return (
-        select(Asset, MarketTicker, WatchlistItem.id)
+        select(
+            Asset,
+            MarketTicker,
+            WatchlistItem.id.label("watch_id"),
+            scores.c.overall_score.label("s_overall"),
+            scores.c.liquidity_score.label("s_liquidity"),
+            scores.c.risk_score.label("s_risk"),
+            scores.c.status.label("s_status"),
+            tech.c.technical_score.label("t_score"),
+            tech.c.trend_state.label("t_trend"),
+            tech.c.momentum_state.label("t_momentum"),
+            tech.c.volume_state.label("t_volume"),
+        )
         .join(latest, latest.c.asset_id == Asset.id)
         .join(
             MarketTicker,
@@ -62,6 +126,8 @@ def _base_query() -> Select[Any]:
             ),
         )
         .outerjoin(WatchlistItem, WatchlistItem.asset_id == Asset.id)
+        .outerjoin(scores, scores.c.asset_id == Asset.id)
+        .outerjoin(tech, tech.c.asset_id == Asset.id)
         .where(Asset.is_active.is_(True))
     )
 
@@ -92,13 +158,14 @@ def _row_to_screener(
     asset: Asset,
     ticker: MarketTicker,
     watch_id: uuid.UUID | None,
-    technical_score: int | None = None,
-    score_row: object | None = None,
+    row: Any,
+    has_recent_news: bool = False,
 ) -> ScreenerRow:
     return ScreenerRow(
         asset_id=str(asset.id),
         symbol=asset.symbol,
         name=asset.name,
+        asset_class=asset.asset_class,
         image_url=asset.image_url,
         price=float(ticker.price_usd) if ticker.price_usd is not None else None,
         price_change_1h=(
@@ -118,15 +185,21 @@ def _row_to_screener(
             if ticker.volume_market_cap_ratio is not None
             else None
         ),
-        technical_score=technical_score,
-        overall_score=getattr(score_row, "overall_score", None),
+        technical_score=row["t_score"],
+        overall_score=row["s_overall"],
+        liquidity_score=row["s_liquidity"],
+        risk_score=row["s_risk"],
+        trend_state=row["t_trend"],
+        momentum_state=row["t_momentum"],
+        volume_state=row["t_volume"],
+        has_recent_news=has_recent_news,
         risk_flags=compute_risk_flags(
             settings,
             volume_24h=ticker.volume_24h,
             market_cap=ticker.market_cap,
             volume_data_stale=ticker.volume_data_stale,
         ),
-        status=getattr(score_row, "status", None),
+        status=row["s_status"],
         in_watchlist=watch_id is not None,
     )
 
@@ -141,8 +214,26 @@ async def screener(
     min_market_cap: float | None = None,
     max_market_cap: float | None = None,
     min_volume: float | None = None,
+    min_volume_mcap_ratio: float | None = None,
     watchlist_only: bool = False,
     exclude_low_liquidity: bool = False,
+    hide_stablecoins: bool = False,
+    hide_stale: bool = False,
+    major_exchange_only: bool = False,
+    status: str | None = None,
+    min_overall_score: int | None = None,
+    max_overall_score: int | None = None,
+    min_technical_score: int | None = None,
+    max_technical_score: int | None = None,
+    min_liquidity_score: int | None = None,
+    max_liquidity_score: int | None = None,
+    min_risk_score: int | None = None,
+    max_risk_score: int | None = None,
+    trend: str | None = None,
+    momentum: str | None = None,
+    volume_state: str | None = None,
+    has_recent_news: bool = False,
+    high_impact_news_only: bool = False,
     sort: str = "market_cap",
     order: str = "desc",
 ) -> ScreenerOut:
@@ -152,7 +243,30 @@ async def screener(
             f"Unsupported sort field '{sort}'. Allowed: {', '.join(sorted(_SORTABLE))}.",
             400,
         )
-    query = _base_query()
+    from app.services.scoring_engine import STATUS_LADDER
+
+    if status is not None and status not in STATUS_LADDER:
+        raise APIError(
+            "invalid_status",
+            f"Unknown status '{status}'. Allowed: {', '.join(STATUS_LADDER)}.",
+            400,
+        )
+    for value, allowed, label in (
+        (trend, _TREND_STATES, "trend"),
+        (momentum, _MOMENTUM_STATES, "momentum"),
+        (volume_state, _VOLUME_STATES, "volume_state"),
+    ):
+        if value is not None and value not in allowed:
+            raise APIError(
+                "invalid_filter",
+                f"Unknown {label} '{value}'. Allowed: {', '.join(sorted(allowed))}.",
+                400,
+            )
+
+    scores = _latest_score_subquery()
+    tech = _latest_tech_subquery()
+    query = _base_query(scores, tech)
+
     if search:
         needle = f"%{search.lower()}%"
         query = query.where(
@@ -164,12 +278,67 @@ async def screener(
         query = query.where(MarketTicker.market_cap <= max_market_cap)
     if min_volume is not None:
         query = query.where(MarketTicker.volume_24h >= min_volume)
+    if min_volume_mcap_ratio is not None:
+        query = query.where(
+            MarketTicker.volume_market_cap_ratio >= min_volume_mcap_ratio
+        )
     if watchlist_only:
         query = query.where(WatchlistItem.id.is_not(None))
     if exclude_low_liquidity:
         query = query.where(
             MarketTicker.volume_24h >= settings.liquidity.min_volume_24h_usd
         )
+    if hide_stablecoins:
+        query = query.where(Asset.asset_class != "stablecoin")
+    if hide_stale:
+        query = query.where(MarketTicker.volume_data_stale.is_(False))
+    if major_exchange_only:
+        canonical_exists = (
+            select(AssetProviderMapping.id)
+            .where(
+                AssetProviderMapping.asset_id == Asset.id,
+                AssetProviderMapping.provider == "ccxt_canonical",
+                AssetProviderMapping.exchange.is_not(None),
+            )
+            .exists()
+        )
+        query = query.where(canonical_exists)
+    if status is not None:
+        query = query.where(scores.c.status == status)
+    if min_overall_score is not None:
+        query = query.where(scores.c.overall_score >= min_overall_score)
+    if max_overall_score is not None:
+        query = query.where(scores.c.overall_score <= max_overall_score)
+    if min_liquidity_score is not None:
+        query = query.where(scores.c.liquidity_score >= min_liquidity_score)
+    if max_liquidity_score is not None:
+        query = query.where(scores.c.liquidity_score <= max_liquidity_score)
+    if min_risk_score is not None:
+        query = query.where(scores.c.risk_score >= min_risk_score)
+    if max_risk_score is not None:
+        query = query.where(scores.c.risk_score <= max_risk_score)
+    if min_technical_score is not None:
+        query = query.where(tech.c.technical_score >= min_technical_score)
+    if max_technical_score is not None:
+        query = query.where(tech.c.technical_score <= max_technical_score)
+    if trend is not None:
+        query = query.where(tech.c.trend_state == trend)
+    if momentum is not None:
+        query = query.where(tech.c.momentum_state == momentum)
+    if volume_state is not None:
+        query = query.where(tech.c.volume_state == volume_state)
+
+    news_cutoff = datetime.now(UTC) - timedelta(days=7)
+    if has_recent_news or high_impact_news_only:
+        news_exists = select(NewsEventAsset.event_id).join(
+            NewsEvent, NewsEvent.id == NewsEventAsset.event_id
+        ).where(
+            NewsEventAsset.asset_id == Asset.id,
+            NewsEvent.last_seen_at >= news_cutoff,
+        )
+        if high_impact_news_only:
+            news_exists = news_exists.where(NewsEvent.impact_score >= 65)
+        query = query.where(news_exists.exists())
 
     count_query = select(func.count()).select_from(query.subquery())
     total = (await session.execute(count_query)).scalar_one()
@@ -178,25 +347,40 @@ async def screener(
         column = Asset.symbol
     elif sort == "price":
         column = MarketTicker.price_usd
+    elif sort in _SCORE_SORTS:
+        column = scores.c[sort]
+    elif sort in _TECH_SORTS:
+        column = tech.c[sort]
     else:
         column = getattr(MarketTicker, sort)
-    query = query.order_by(column.desc() if order == "desc" else column.asc())
+    ordered = column.desc() if order == "desc" else column.asc()
+    query = query.order_by(ordered.nulls_last(), Asset.market_cap.desc().nulls_last())
     query = query.limit(min(limit, 200)).offset(offset)
 
     result = await session.execute(query)
 
-    from app.services.scoring_service import latest_score_rows
-    from app.services.technical_service import latest_scores_map
+    # Recent-news flags for the returned page only (cheap)
+    news_map = {
+        r[0]
+        for r in (
+            await session.execute(
+                select(NewsEventAsset.asset_id)
+                .join(NewsEvent, NewsEvent.id == NewsEventAsset.event_id)
+                .where(NewsEvent.last_seen_at >= news_cutoff)
+            )
+        ).all()
+    }
 
-    tech_scores = await latest_scores_map(session, "4h")
-    combined = await latest_score_rows(session)
-    rows = [
-        _row_to_screener(
-            settings, asset, ticker, watch_id,
-            tech_scores.get(asset.id), combined.get(asset.id),
+    rows = []
+    for row in result.mappings().all():
+        asset: Asset = row[Asset]
+        ticker: MarketTicker = row[MarketTicker]
+        rows.append(
+            _row_to_screener(
+                settings, asset, ticker, row["watch_id"], row,
+                has_recent_news=asset.id in news_map,
+            )
         )
-        for asset, ticker, watch_id in result.all()
-    ]
     return ScreenerOut(rows=rows, total=total)
 
 

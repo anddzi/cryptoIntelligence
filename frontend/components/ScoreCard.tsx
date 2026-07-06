@@ -2,12 +2,27 @@
 
 import type { ScoreData } from "@/lib/types";
 import { StatusBadge } from "@/components/StatusBadge";
+import { InfoTip } from "@/components/ui";
+import { SCORE_EXPLAIN } from "@/lib/glossary";
 
-function Bar({ label, value, danger }: { label: string; value: number | null; danger?: boolean }) {
+function Bar({
+  label,
+  value,
+  danger,
+  hint,
+}: {
+  label: string;
+  value: number | null;
+  danger?: boolean;
+  hint?: string;
+}) {
   return (
     <div>
-      <div className="flex justify-between text-[11px] text-gray-400">
-        <span>{label}</span>
+      <div className="flex justify-between text-xs text-gray-400">
+        <span className="flex items-center gap-1.5">
+          {label}
+          {hint && <InfoTip text={hint} />}
+        </span>
         <span className={danger ? "text-orange-400" : ""}>{value ?? "—"}</span>
       </div>
       <div className="mt-0.5 h-1.5 rounded bg-terminal-bg">
@@ -37,11 +52,11 @@ export function ScoreCard({ data }: { data: ScoreData }) {
       {data.main_reason && <p className="mb-3 text-xs text-gray-400">{data.main_reason}</p>}
 
       <div className="mb-3 space-y-2">
-        <Bar label="Technical" value={data.technical_score} />
-        <Bar label="News" value={data.news_score} />
-        <Bar label="Fundamental" value={data.fundamental_score} />
-        <Bar label="Liquidity" value={data.liquidity_score} />
-        <Bar label="Risk (higher = worse)" value={data.risk_score} danger />
+        <Bar label="Technical" value={data.technical_score} hint={SCORE_EXPLAIN.technical} />
+        <Bar label="News" value={data.news_score} hint={SCORE_EXPLAIN.news} />
+        <Bar label="Fundamental" value={data.fundamental_score} hint={SCORE_EXPLAIN.fundamental} />
+        <Bar label="Liquidity" value={data.liquidity_score} hint={SCORE_EXPLAIN.liquidity} />
+        <Bar label="Risk (higher = worse)" value={data.risk_score} danger hint={SCORE_EXPLAIN.risk} />
       </div>
 
       <p className="mb-2 text-[10px] text-gray-500">

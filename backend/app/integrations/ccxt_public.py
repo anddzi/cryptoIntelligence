@@ -55,6 +55,29 @@ class CCXTPublicAdapter(IntegrationProvider):
                 await exchange.close()
         return self._markets_cache[exchange_id]
 
+    async def preload_markets(self, exchange_ids: list[str] | None = None) -> dict[str, int]:
+        """Load and cache markets for all priority exchanges ONCE per sync run.
+        A failing exchange is tolerated (empty markets -> its pairs skip fast)."""
+        ids = exchange_ids or sorted({eid for eid, _ in CANONICAL_PRIORITY})
+        loaded: dict[str, int] = {}
+        for exchange_id in ids:
+            try:
+                markets = await self._load_markets(exchange_id)
+                loaded[exchange_id] = len(markets)
+            except Exception:
+                logger.warning(
+                    "Market preload failed for %s; its pairs will be skipped",
+                    exchange_id,
+                )
+                self._markets_cache[exchange_id] = {}
+                loaded[exchange_id] = 0
+        return loaded
+
+    def pair_available(self, exchange_id: str, pair: str) -> bool:
+        """Fast cache-only check — call after preload_markets()."""
+        market = self._markets_cache.get(exchange_id, {}).get(pair)
+        return bool(market and market.get("active", True))
+
     async def test_connection(self) -> IntegrationTestResult:
         try:
             markets = await self._load_markets("binance")
@@ -75,11 +98,15 @@ class CCXTPublicAdapter(IntegrationProvider):
         symbol = symbol.upper()
         for exchange_id, template in CANONICAL_PRIORITY:
             pair = template.format(symbol=symbol)
-            try:
-                markets = await self._load_markets(exchange_id)
-            except Exception:
-                logger.warning("Skipping %s during canonical resolution", exchange_id)
-                continue
+            if exchange_id in self._markets_cache:
+                markets = self._markets_cache[exchange_id]
+            else:
+                try:
+                    markets = await self._load_markets(exchange_id)
+                except Exception:
+                    logger.warning("Skipping %s during canonical resolution", exchange_id)
+                    self._markets_cache[exchange_id] = {}
+                    continue
             market = markets.get(pair)
             if market and market.get("active", True):
                 return exchange_id, pair

@@ -9,6 +9,7 @@ class AssetOut(BaseModel):
     id: str
     symbol: str
     name: str
+    asset_class: str = "crypto"
     coingecko_id: str | None = None
     category: str | None = None
     market_cap_rank: int | None = None

@@ -230,10 +230,25 @@ async def list_events(
     asset_symbol: str | None = None,
     event_type: str | None = None,
     min_impact: int | None = None,
+    max_impact: int | None = None,
     confirmed: bool | None = None,
+    sentiment: str | None = None,
+    source: str | None = None,
+    window_hours: int | None = None,
     limit: int = 50,
 ) -> list[NewsEventOut]:
     query = select(NewsEvent).order_by(NewsEvent.last_seen_at.desc())
+    if window_hours is not None:
+        since = datetime.now(UTC) - timedelta(hours=window_hours)
+        query = query.where(NewsEvent.last_seen_at >= since)
+    if sentiment:
+        query = query.where(NewsEvent.sentiment == sentiment)
+    if source:
+        query = query.where(
+            func.lower(NewsEvent.primary_source).like(f"%{source.lower()}%")
+        )
+    if max_impact is not None:
+        query = query.where(NewsEvent.impact_score <= max_impact)
     if asset_symbol:
         asset = await get_asset_by_symbol(session, asset_symbol)
         query = query.join(

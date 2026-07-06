@@ -3,5 +3,24 @@
 @tailwind utilities;
 
 body {
-  @apply bg-terminal-bg text-gray-200 antialiased;
+  @apply bg-terminal-bg text-slate-200 antialiased;
+  font-size: 16px;
+}
+
+/* Numbers align in tables and metric rows */
+table, .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  @apply bg-sky-500/30;
+}
+
+/* Visible keyboard focus without design noise */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  @apply outline-none ring-2 ring-sky-400/60 ring-offset-2 ring-offset-terminal-bg rounded;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

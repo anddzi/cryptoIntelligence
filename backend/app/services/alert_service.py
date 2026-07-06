@@ -27,7 +27,12 @@ ALERT_TYPES = {
     "high_impact_news",
     "volume_spike",
     "high_risk_pump",
+    "status_change",
+    "technical_threshold",
+    "liquidity_risk",
 }
+
+LIQUIDITY_FLAGS = {"low_liquidity", "low_volume_mcap_ratio", "volume_data_stale"}
 
 
 def _default_condition(alert_type: str) -> dict[str, Any]:
@@ -36,6 +41,12 @@ def _default_condition(alert_type: str) -> dict[str, Any]:
         "high_impact_news": {"min_impact": 70, "confirmed_only": False},
         "volume_spike": {"min_spike_ratio": 2.0, "timeframe": "4h"},
         "high_risk_pump": {},
+        "status_change": {
+            "statuses": ["Potential Setup", "High Risk"],
+            "watchlist_only": True,
+        },
+        "technical_threshold": {"min_technical_score": 75, "timeframe": "4h"},
+        "liquidity_risk": {},
     }[alert_type]
 
 
@@ -119,6 +130,28 @@ def _off_cooldown(alert: Alert, now: datetime) -> bool:
     if last.tzinfo is None:  # SQLite in tests returns naive UTC
         last = last.replace(tzinfo=UTC)
     return now >= last + timedelta(minutes=alert.cooldown_minutes)
+
+
+async def _last_two_scores(session: AsyncSession) -> dict[uuid.UUID, list[Any]]:
+    from app.models.asset_score import AssetScore
+
+    rows = (
+        (
+            await session.execute(
+                select(AssetScore).order_by(
+                    AssetScore.asset_id, AssetScore.timestamp.desc()
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    grouped: dict[uuid.UUID, list[Any]] = {}
+    for row in rows:
+        bucket = grouped.setdefault(row.asset_id, [])
+        if len(bucket) < 2:
+            bucket.append(row)
+    return grouped
 
 
 async def evaluate_all(session: AsyncSession) -> dict[str, int]:
@@ -273,6 +306,93 @@ async def _evaluate_one(
                     "info",
                     asset_id,
                     {"spike_ratio": float(ratio), "timeframe": timeframe},
+                ))
+
+    elif alert.alert_type == "status_change":
+        allowed = set(condition.get("statuses") or [])
+        watchlist_only = bool(condition.get("watchlist_only", True))
+        watch_ids: set[uuid.UUID] = set()
+        if watchlist_only:
+            from app.models.watchlist_item import WatchlistItem
+
+            watch_ids = set(
+                (await session.execute(select(WatchlistItem.asset_id))).scalars().all()
+            )
+        last_two = await _last_two_scores(session)
+        for asset_id, pair in last_two.items():
+            if not scoped(asset_id):
+                continue
+            if watchlist_only and asset_id not in watch_ids:
+                continue
+            if len(pair) < 2:
+                continue
+            latest, previous = pair
+            if latest.status == previous.status:
+                continue
+            if allowed and latest.status not in allowed:
+                continue
+            symbol = symbols.get(asset_id, "?")
+            severity = "warning" if latest.status in {"High Risk", "Avoid"} else "info"
+            out.append((
+                f"{symbol} status changed: {previous.status} → {latest.status}",
+                f"{symbol} moved from {previous.status} to {latest.status}. "
+                f"{latest.main_reason or ''} Review the coin page before drawing "
+                "conclusions — this is decision support, not an instruction.",
+                severity,
+                asset_id,
+                {"from_status": previous.status, "to_status": latest.status},
+            ))
+
+    elif alert.alert_type == "technical_threshold":
+        min_score = int(condition.get("min_technical_score", 75))
+        timeframe = str(condition.get("timeframe", "4h"))
+        from app.models.technical import TechnicalScore
+
+        rows2 = (
+            await session.execute(
+                select(
+                    TechnicalScore.asset_id,
+                    TechnicalScore.technical_score,
+                    TechnicalScore.timestamp,
+                )
+                .where(TechnicalScore.timeframe == timeframe)
+                .order_by(TechnicalScore.timestamp.desc())
+            )
+        ).all()
+        seen2: set[uuid.UUID] = set()
+        for asset_id, score_value, _ts in rows2:
+            if asset_id in seen2:
+                continue
+            seen2.add(asset_id)
+            if not scoped(asset_id) or score_value is None:
+                continue
+            if int(score_value) >= min_score:
+                symbol = symbols.get(asset_id, "?")
+                out.append((
+                    f"{symbol}: technical score {score_value} on {timeframe}",
+                    f"{symbol} technical score reached {score_value} (threshold "
+                    f"{min_score}) on {timeframe}. Check volume and liquidity "
+                    "before treating this as meaningful.",
+                    "info",
+                    asset_id,
+                    {"technical_score": int(score_value), "timeframe": timeframe},
+                ))
+
+    elif alert.alert_type == "liquidity_risk":
+        for asset_id, row in scores.items():
+            if not scoped(asset_id):
+                continue
+            flags = set(row.risk_flags or []) & LIQUIDITY_FLAGS
+            if flags:
+                symbol = symbols.get(asset_id, "?")
+                out.append((
+                    f"{symbol}: liquidity risk detected",
+                    f"{symbol} shows liquidity warnings ({', '.join(sorted(flags))}). "
+                    "Thin liquidity means the price can move sharply on small "
+                    "orders and exits can be costly.",
+                    "warning",
+                    asset_id,
+                    {"liquidity_flags": sorted(flags), "risk_score": row.risk_score},
                 ))
 
     return out

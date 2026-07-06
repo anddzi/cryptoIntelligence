@@ -6,7 +6,18 @@ attention. It never trades, never places orders, never touches wallet keys,
 and never gives buy/sell commands — only decision-support statuses
 (*Avoid, High Risk, Watch, Needs Confirmation, Potential Setup, Strong Setup*).
 
-## Current state — MVP COMPLETE: Phases 1–9 ✅
+## Current state — MVP + Phase 9.5 (Product UX & Technical Cleanup) ✅
+
+**Phase 9.5 highlights**
+
+- Asset classification (stablecoin / wrapped / liquid-staking / exchange-token / memecoin); stablecoins are hard-capped at Watch, excluded from setup rankings and candle analysis, and clearly badged
+- Dashboard rebuilt around "Needs Attention Today" (liquid movers, high-risk pumps, improving technicals, high-impact news, watchlist changes, recent alerts) + a Data Status panel; Market Regime demoted to a small "coming later" card
+- Screener: 16 filters (status, risk level, score ranges, trend/momentum/volume states, volume & ratio minimums, major-exchange-only, hide stale/stablecoins, watchlist, news) and score-based sorting, all server-side
+- Coin page opens with a deterministic plain-language summary (what / why / hard limits / for / against / needs confirmation / missing); tooltips on every score
+- News page is a filterable intelligence view (asset, category, sentiment, confirmation, impact, source, time window) with "why it matters" on each event
+- Alerts: 7 guided templates incl. new rule types status_change / technical_threshold / liquidity_risk
+- System page: run any sync job from the UI (guarded, whitelisted), job history, coverage and skip reasons
+- Candle sync: markets preloaded once, cache-only pair validation, stablecoins skipped, delisted pairs invalidated with a recorded skip reason, aggregated instead of noisy warnings
 
 **Phase 1 — Backend Foundation**
 

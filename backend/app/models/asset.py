@@ -22,6 +22,9 @@ class Asset(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(256), nullable=False)
     category: Mapped[str | None] = mapped_column(String(128))
     asset_type: Mapped[str] = mapped_column(String(32), default="crypto", nullable=False)
+    asset_class: Mapped[str] = mapped_column(
+        String(32), default="unknown", nullable=False, index=True
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     market_cap: Mapped[float | None] = mapped_column(Numeric(30, 2))
     fdv: Mapped[float | None] = mapped_column(Numeric(30, 2))

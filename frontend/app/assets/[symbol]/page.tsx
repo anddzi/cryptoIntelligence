@@ -12,6 +12,8 @@ import { TechnicalCard } from "@/components/TechnicalCard";
 import { ScoreCard } from "@/components/ScoreCard";
 import { NewsEventCard } from "@/components/NewsEventCard";
 import { DeepAnalysisCard } from "@/components/DeepAnalysisCard";
+import { CoinSummary } from "@/components/CoinSummary";
+import { AssetClassBadge } from "@/components/AssetClassBadge";
 import type { NewsEvent, ScoreData } from "@/lib/types";
 
 const TIMEFRAMES = ["15m", "1h", "4h", "1d"] as const;
@@ -142,6 +144,8 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
           <p className="py-12 text-center text-sm text-gray-500">No candle data.</p>
         )}
       </section>
+
+      {score.data && <CoinSummary data={score.data} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

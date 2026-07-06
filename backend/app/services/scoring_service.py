@@ -121,6 +121,7 @@ async def calculate_all(session: AsyncSession, settings: Settings) -> dict[str, 
             market_cap_rank=asset.market_cap_rank,
             volume_data_stale=ticker.volume_data_stale,
             has_canonical_source=asset.id in canonical,
+            asset_class=asset.asset_class,
             technical_score=tech_row.technical_score if tech_row else None,
             technical_risk_flags=list(tech_row.risk_flags) if tech_row else [],
             news=news_map.get(asset.id),
@@ -179,6 +180,106 @@ async def latest_score_rows(session: AsyncSession) -> dict[uuid.UUID, AssetScore
     return {row.asset_id: row for row in rows}
 
 
+_FLAG_SENTENCES = {
+    "low_liquidity": (
+        "Trading volume is very low — entering or exiting a position could "
+        "move the price against you."
+    ),
+    "low_volume_mcap_ratio": (
+        "Volume is thin relative to market cap — the price can move on very "
+        "little money."
+    ),
+    "volume_data_stale": (
+        "Volume data has not updated recently, so liquidity readings may be outdated."
+    ),
+    "no_major_exchange": (
+        "Not listed on a major exchange (Binance/Coinbase/Kraken) — data "
+        "quality and liquidity are weaker."
+    ),
+    "high_risk_pump": (
+        "The price pumped hard on poor volume quality — a classic pattern "
+        "that often reverses."
+    ),
+    "price_extended": (
+        "The price has moved far from its recent averages — chasing here is riskier."
+    ),
+    "rsi_overbought": (
+        "Momentum is stretched (RSI overbought) — short-term pullback risk is elevated."
+    ),
+    "high_volatility": (
+        "Volatility is unusually high — expect larger swings in both directions."
+    ),
+    "weak_volume": "The current trend is not backed by strong volume.",
+    "unconfirmed_news": "The main news driver is still an unconfirmed rumor.",
+}
+
+_COMPONENT_MISSING = {
+    "technical": "Not enough candle history for technical analysis yet.",
+    "news": "No recent news events are linked to this asset.",
+    "fundamental": "Market-cap data is incomplete, so fundamentals were not scored.",
+}
+
+
+def build_summary(row: AssetScore, symbol: str) -> dict[str, Any]:
+    """Deterministic plain-language summary (Phase 9.5 block D).
+    Built entirely from stored scoring output — no AI involved."""
+    explanation = dict(row.explanation or {})
+    caps = list(explanation.get("caps_applied", []))
+    components = set(row.components_included or [])
+
+    working_for: list[str] = []
+    if row.technical_score is not None and row.technical_score >= 60:
+        working_for.append(
+            f"The technical picture is constructive (score {row.technical_score}/100)."
+        )
+    if (row.liquidity_score or 0) >= 60:
+        working_for.append(
+            f"Liquidity is healthy (score {row.liquidity_score}/100) — "
+            "the asset trades actively on a major venue."
+        )
+    if row.news_score is not None and row.news_score >= 60:
+        working_for.append(
+            f"A recent news catalyst is supportive (news score {row.news_score}/100)."
+        )
+    if row.fundamental_score is not None and row.fundamental_score >= 60:
+        working_for.append(
+            f"Basic fundamentals look solid (score {row.fundamental_score}/100)."
+        )
+    if not working_for:
+        working_for.append("No component currently stands out in this asset's favor.")
+
+    working_against: list[str] = [
+        _FLAG_SENTENCES.get(flag, flag.replace("_", " ").capitalize() + ".")
+        for flag in (row.risk_flags or [])
+    ]
+    if not working_against:
+        working_against.append("No elevated risk flags right now.")
+
+    missing: list[str] = [
+        _COMPONENT_MISSING[name]
+        for name in ("technical", "news", "fundamental")
+        if name not in components
+    ]
+    missing.append(
+        "Backtesting does not exist yet in MVP v1 — every signal is experimental."
+    )
+
+    what = (
+        f"{symbol} is currently rated \"{row.status}\" with a combined score of "
+        f"{row.overall_score}/100 (confidence {row.confidence_score}/100)."
+    )
+
+    return {
+        "what": what,
+        "why": row.main_reason or "",
+        "hard_limits": caps,
+        "working_for": working_for,
+        "working_against": working_against,
+        "needs_confirmation": list(row.required_confirmation or []),
+        "missing": missing,
+    }
+
+
 def _row_to_out(symbol: str, row: AssetScore) -> ScoreOut:
     return ScoreOut(
         symbol=symbol,
@@ -196,6 +297,7 @@ def _row_to_out(symbol: str, row: AssetScore) -> ScoreOut:
         required_confirmation=list(row.required_confirmation),
         risk_flags=list(row.risk_flags),
         explanation=dict(row.explanation),
+        summary=build_summary(row, symbol),
     )
 
 
@@ -225,6 +327,7 @@ async def top_scores(
     status: str | None = None,
     min_score: int | None = None,
     limit: int = 20,
+    include_stablecoins: bool = False,
 ) -> list[TopScoreRow]:
     score_rows = await latest_score_rows(session)
     asset_rows = (
@@ -242,6 +345,8 @@ async def top_scores(
             continue
         asset = symbol_map.get(asset_id)
         if asset is None:
+            continue
+        if not include_stablecoins and asset.asset_class == "stablecoin":
             continue
         out.append(
             TopScoreRow(

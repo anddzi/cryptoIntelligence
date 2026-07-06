@@ -27,7 +27,11 @@ async def events(
     asset: str | None = None,
     event_type: str | None = None,
     min_impact: int | None = Query(default=None, ge=0, le=100),
+    max_impact: int | None = Query(default=None, ge=0, le=100),
     confirmed: bool | None = None,
+    sentiment: str | None = Query(default=None, pattern="^(bullish|bearish|neutral|mixed)$"),
+    source: str | None = None,
+    window_hours: int | None = Query(default=None, ge=1, le=24 * 90),
     limit: int = Query(default=50, ge=1, le=200),
     session: AsyncSession = Depends(get_db),
 ) -> list[NewsEventOut]:
@@ -36,7 +40,11 @@ async def events(
         asset_symbol=asset,
         event_type=event_type,
         min_impact=min_impact,
+        max_impact=max_impact,
         confirmed=confirmed,
+        sentiment=sentiment,
+        source=source,
+        window_hours=window_hours,
         limit=limit,
     )
 

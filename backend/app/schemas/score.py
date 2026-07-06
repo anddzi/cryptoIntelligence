@@ -22,6 +22,7 @@ class ScoreOut(BaseModel):
     required_confirmation: list[str] = []
     risk_flags: list[str] = []
     explanation: dict[str, Any] = {}
+    summary: dict[str, Any] = {}
 
 
 class TopScoreRow(BaseModel):

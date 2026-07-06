@@ -18,10 +18,15 @@ async def top(
     status: str | None = None,
     min_score: int | None = Query(default=None, ge=0, le=100),
     limit: int = Query(default=20, ge=1, le=100),
+    include_stablecoins: bool = False,
     session: AsyncSession = Depends(get_db),
 ) -> list[TopScoreRow]:
     return await scoring_service.top_scores(
-        session, status=status, min_score=min_score, limit=limit
+        session,
+        status=status,
+        min_score=min_score,
+        limit=limit,
+        include_stablecoins=include_stablecoins,
     )
 
 

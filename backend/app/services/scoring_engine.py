@@ -43,6 +43,7 @@ class ScoreInput:
     market_cap_rank: int | None
     volume_data_stale: bool
     has_canonical_source: bool
+    asset_class: str = "crypto"
     # Technical (Phase 4, may be absent)
     technical_score: int | None = None
     technical_risk_flags: list[str] = field(default_factory=list)
@@ -320,6 +321,9 @@ def combine(settings: Settings, data: ScoreInput) -> ScoreResult:
         if status_index > max_index:
             status_index = max_index
 
+    if data.asset_class == "stablecoin":
+        cap(2, "Asset-class rule: stablecoins track a fixed value and are "
+               "excluded from setup scoring — capped at Watch.")
     if liq < liq_settings.min_liquidity_score_for_potential_setup:
         cap(2, f"Rule 1: liquidity score {liq} < "
                f"{liq_settings.min_liquidity_score_for_potential_setup} — capped at Watch.")
