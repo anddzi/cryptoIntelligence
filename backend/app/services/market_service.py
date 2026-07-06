@@ -384,6 +384,13 @@ async def screener(
     return ScreenerOut(rows=rows, total=total)
 
 
+async def _current_regime(session: AsyncSession) -> str:
+    from app.services.regime_service import latest_regime
+
+    snapshot = await latest_regime(session)
+    return snapshot.regime if snapshot else "unavailable"
+
+
 async def overview(session: AsyncSession, settings: Settings) -> MarketOverviewOut:
     latest = _latest_ticker_subquery()
     query = (
@@ -400,7 +407,8 @@ async def overview(session: AsyncSession, settings: Settings) -> MarketOverviewO
     )
     result = (await session.execute(query)).all()
     if not result:
-        return MarketOverviewOut(assets_tracked=0)
+        return MarketOverviewOut(
+        market_regime=await _current_regime(session),assets_tracked=0)
 
     total_mcap = 0.0
     total_volume = 0.0
@@ -432,6 +440,7 @@ async def overview(session: AsyncSession, settings: Settings) -> MarketOverviewO
         )
 
     return MarketOverviewOut(
+        market_regime=await _current_regime(session),
         total_market_cap=total_mcap or None,
         total_volume_24h=total_volume or None,
         btc_dominance=(btc_mcap / total_mcap * 100) if btc_mcap and total_mcap else None,

@@ -21,6 +21,9 @@ celery_app = Celery(
         "app.workers.tasks.technical",
         "app.workers.tasks.news_scoring",
         "app.workers.tasks.alerts",
+        "app.workers.tasks.global_intel",
+        "app.workers.tasks.quant",
+        "app.workers.tasks.backtesting",
     ],
 )
 
@@ -59,6 +62,22 @@ celery_app.conf.update(
         "evaluate_alerts": {
             "task": "app.workers.tasks.alerts.evaluate_alerts",
             "schedule": float(settings.universe.alert_eval_interval_minutes * 60),
+        },
+        "calculate_regime": {
+            "task": "app.workers.tasks.global_intel.calculate_regime",
+            "schedule": float(settings.universe.score_recalc_interval_minutes * 60),
+        },
+        "calculate_quant": {
+            "task": "app.workers.tasks.quant.calculate_quant",
+            "schedule": float(settings.universe.score_recalc_interval_minutes * 60),
+        },
+        "update_signal_returns": {
+            "task": "app.workers.tasks.backtesting.update_signal_returns",
+            "schedule": 1800.0,
+        },
+        "sync_x_posts": {
+            "task": "app.workers.tasks.global_intel.sync_x_posts",
+            "schedule": 600.0,
         },
     },
 )

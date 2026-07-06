@@ -147,6 +147,8 @@ export type ScoreData = {
   technical_score: number | null;
   fundamental_score: number | null;
   news_score: number | null;
+  quant_score?: number | null;
+  macro_score?: number | null;
   liquidity_score: number | null;
   risk_score: number | null;
   confidence_score: number | null;
@@ -281,4 +283,67 @@ export type JobRunItem = {
   provider: string | null;
   records_processed: number | null;
   error_message: string | null;
+};
+
+export type RegimeData = {
+  regime: string;
+  confidence: number | null;
+  crypto_trend_score?: number | null;
+  breadth_score?: number | null;
+  volatility_score?: number | null;
+  macro_risk_score?: number | null;
+  computed_at?: string;
+  explanation: string[];
+  missing_inputs?: string[];
+};
+
+export type QuantData = {
+  symbol: string;
+  quant_score: number | null;
+  momentum_score: number | null;
+  market_rank: number | null;
+  relative_strength_btc: number | null;
+  relative_strength_eth: number | null;
+  correlation_btc: number | null;
+  beta_btc: number | null;
+  overextension_score: number | null;
+  anomaly_score: number | null;
+  anomaly_type: string | null;
+  explanation: string[];
+  validation_note: string;
+};
+
+export type QuantOverview = {
+  relative_strength_leaders: QuantData[];
+  most_overextended: QuantData[];
+  anomalies: QuantData[];
+};
+
+export type Narrative = {
+  topic: string;
+  posts_count: number;
+  social_attention_score: number;
+  authority_score: number;
+  is_confirmed: boolean;
+  is_rumor_only: boolean;
+  affected_assets: string[];
+  top_source: string | null;
+};
+
+export type ValidationEntry = {
+  signal_type: string;
+  samples: number;
+  verdict: string;
+  false_positive_rate: number | null;
+  by_regime_24h: Record<string, { samples: number; avg_return: number }>;
+} & Record<"4h" | "24h" | "7d", { samples: number; win_rate: number; avg_return: number; median_return: number } | null>;
+
+export type BacktestRunData = {
+  run_id: string;
+  name: string;
+  strategy: Record<string, unknown>;
+  period_start: string | null;
+  period_end: string | null;
+  metrics: Record<string, unknown> & { signals_matched?: number; signals_considered?: number };
+  created_at: string;
 };

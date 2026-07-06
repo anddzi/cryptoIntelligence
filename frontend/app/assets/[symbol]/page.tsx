@@ -13,6 +13,7 @@ import { ScoreCard } from "@/components/ScoreCard";
 import { NewsEventCard } from "@/components/NewsEventCard";
 import { DeepAnalysisCard } from "@/components/DeepAnalysisCard";
 import { CoinSummary } from "@/components/CoinSummary";
+import { QuantCard } from "@/components/QuantCard";
 import { AssetClassBadge } from "@/components/AssetClassBadge";
 import type { NewsEvent, ScoreData } from "@/lib/types";
 
@@ -162,6 +163,8 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
         </div>
 
         <div className="space-y-4">
+          <QuantCard symbol={symbol} />
+
           <DeepAnalysisCard symbol={symbol} />
 
           {score.data ? (

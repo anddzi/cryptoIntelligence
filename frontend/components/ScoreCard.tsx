@@ -55,6 +55,8 @@ export function ScoreCard({ data }: { data: ScoreData }) {
         <Bar label="Technical" value={data.technical_score} hint={SCORE_EXPLAIN.technical} />
         <Bar label="News" value={data.news_score} hint={SCORE_EXPLAIN.news} />
         <Bar label="Fundamental" value={data.fundamental_score} hint={SCORE_EXPLAIN.fundamental} />
+        <Bar label="Quant" value={data.quant_score ?? null} hint="Momentum, relative strength and overextension blended (Phase 11). Experimental." />
+        <Bar label="Macro" value={data.macro_score ?? null} hint="Does the market regime support taking crypto risk right now?" />
         <Bar label="Liquidity" value={data.liquidity_score} hint={SCORE_EXPLAIN.liquidity} />
         <Bar label="Risk (higher = worse)" value={data.risk_score} danger hint={SCORE_EXPLAIN.risk} />
       </div>

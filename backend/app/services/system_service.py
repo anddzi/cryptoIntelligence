@@ -26,6 +26,9 @@ JOB_TASKS: dict[str, str] = {
     "news_sync": "app.workers.tasks.news_scoring.sync_news",
     "calculate_scores": "app.workers.tasks.news_scoring.calculate_scores",
     "evaluate_alerts": "app.workers.tasks.alerts.evaluate_alerts",
+    "calculate_regime": "app.workers.tasks.global_intel.calculate_regime",
+    "calculate_quant": "app.workers.tasks.quant.calculate_quant",
+    "update_signal_returns": "app.workers.tasks.backtesting.update_signal_returns",
 }
 
 JOB_LABELS: dict[str, str] = {
@@ -36,6 +39,10 @@ JOB_LABELS: dict[str, str] = {
     "calculate_scores": "Score calculation",
     "evaluate_alerts": "Alert evaluation",
     "heartbeat": "Worker heartbeat",
+    "calculate_regime": "Market regime",
+    "calculate_quant": "Quant metrics",
+    "sync_x_posts": "X/Twitter sync",
+    "update_signal_returns": "Signal returns update",
 }
 
 

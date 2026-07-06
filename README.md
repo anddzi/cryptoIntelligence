@@ -6,7 +6,28 @@ attention. It never trades, never places orders, never touches wallet keys,
 and never gives buy/sell commands — only decision-support statuses
 (*Avoid, High Risk, Watch, Needs Confirmation, Potential Setup, Strong Setup*).
 
-## Current state — MVP + Phase 9.5 (Product UX & Technical Cleanup) ✅
+## Current state — FULL ROADMAP COMPLETE: Phases 1-12 ✅
+
+**Phase 10 — Global Intelligence (Macro + Regime + Social)**
+
+- Market Regime engine: deterministic regime (risk_on / neutral / risk_off / panic / euphoric / event_risk) from BTC/ETH trend, liquid-market breadth and volatility, plus macro events when a calendar provider exists; missing inputs are NAMED and reduce confidence — never guessed
+- Regime feeds the Scoring Engine as the macro component (weight 0.10, renormalized) and replaces "unavailable" across the UI
+- macro_events table + optional provider slot; empty state is a valid, honestly-labeled state
+- X/Twitter module (fully optional): curated accounts only, authority by group (regulator/official/exchange > founder > journalist > analyst > influencer), rule-based post classification, rumor detection, narrative clustering — "confirmed" requires an official-group account
+- Global page: regime with reasons, macro events, narratives
+
+**Phase 11 — Quant Intelligence**
+
+- Cross-sectional momentum ranks (blended 7d/30d returns), relative strength vs BTC/ETH, correlation & beta, overextension score, rule-based anomaly detection (price-up-without-volume, volume-without-price, pump-without-news, against-regime)
+- Blended quant score joins the combined score (weight 0.15, renormalized); stablecoins excluded from the universe
+- Quant page (RS leaders / most overextended / anomalies) + Quant card on every coin page
+
+**Phase 12 — Backtesting & Validation**
+
+- Every status TRANSITION is recorded to signal_history with the features known at that moment; forward returns (4h/24h/7d) are filled only after each window elapses — look-ahead is structurally impossible (covered by test)
+- Validation stats per signal type: win rates per window, false-positive rate, per-regime breakdown; < 20 samples = "insufficient_data", honestly labeled
+- Backtest runner over recorded signals (status + score thresholds + period) with descriptive metrics; runs stored and listed
+- Validation page; "Strong Setup" deliberately remains locked until validated stats are wired into the status engine in a future release
 
 **Phase 9.5 highlights**
 

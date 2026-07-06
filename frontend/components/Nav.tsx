@@ -9,7 +9,10 @@ const LINKS = [
   { href: "/screener", label: "Screener" },
   { href: "/watchlist", label: "Watchlist" },
   { href: "/news", label: "News" },
+  { href: "/global", label: "Global" },
+  { href: "/quant", label: "Quant" },
   { href: "/alerts", label: "Alerts" },
+  { href: "/validation", label: "Validation" },
   { href: "/system", label: "System" },
   { href: "/settings/integrations", label: "Integrations" },
 ];

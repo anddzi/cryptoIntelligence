@@ -6,7 +6,7 @@ import { ReactNode } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtPct, fmtUsd, pctClass } from "@/lib/format";
-import { REGIME_COMING_LATER } from "@/lib/glossary";
+import { RegimeCard } from "@/components/RegimeCard";
 import type { AttentionData, MarketOverview } from "@/lib/types";
 import { Card, EmptyState, InfoTip, Pill, SectionTitle } from "@/components/ui";
 import { DataStatus } from "@/components/DataStatus";
@@ -266,17 +266,7 @@ export default function TodayPage() {
         {/* ---- Right column: freshness + system health ---- */}
         <div className="space-y-6">
           <DataStatus />
-          <Card>
-            <SectionTitle
-              eyebrow="context"
-              title="Market Regime"
-              hint={REGIME_COMING_LATER}
-            />
-            <p className="text-sm leading-relaxed text-slate-500">
-              Coming later with the Global Intelligence module. The terminal shows
-              nothing here rather than guessing risk-on/risk-off from incomplete data.
-            </p>
-          </Card>
+          <RegimeCard compact />
         </div>
       </div>
 

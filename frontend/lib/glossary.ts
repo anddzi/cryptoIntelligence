@@ -107,6 +107,29 @@ export const WHY_IT_MATTERS: Record<string, string> = {
   other: "General market context for the affected assets.",
 };
 
+export const REGIME_EXPLAIN: Record<string, string> = {
+  risk_on: "Conditions favor taking crypto risk: leaders trend up, most liquid assets participate.",
+  neutral: "No clear directional edge — mixed signals or not enough data for a call.",
+  risk_off: "Conditions are hostile: weak trends and/or narrow participation. Setups fail more often here.",
+  panic: "Extreme volatility with falling leaders. Historically the worst time to chase anything.",
+  euphoric: "Almost everything is up strongly. Supportive but crowded — late-stage behavior.",
+  event_risk: "A high-importance macro event is imminent. Markets often move sharply and erratically around it.",
+  unavailable: "No regime snapshot computed yet — run the Market Regime job on the System page.",
+};
+
+export const QUANT_EXPLAIN: Record<string, string> = {
+  quant_score: "Blend of cross-sectional momentum (45%), relative strength vs BTC (25%) and inverse overextension (30%). Experimental until validated.",
+  momentum: "Where this asset's blended 7d/30d return ranks against every other tracked asset. 100 = strongest.",
+  relative_strength: "7-day return minus BTC's 7-day return, in percentage points. Positive = leading the market.",
+  correlation: "How closely daily returns move with BTC (−1…+1). High correlation means little diversification.",
+  beta: "Sensitivity to BTC moves. Beta 2 ≈ moves twice as much as BTC, both directions.",
+  overextension: "How stretched the price is: distance from EMA20, RSI extremes, 24h move. Higher = worse chase risk.",
+  anomaly: "Rule-based oddity detector: price up without volume, volume without price, pumps without news, or moves against the market regime.",
+};
+
+export const VALIDATION_EXPLAIN =
+  "Every status transition is recorded with the data known at that moment; forward returns are filled only after each window has fully elapsed, so look-ahead is impossible. Fewer than 20 samples = insufficient data, honestly labeled. Stats are descriptive, not a promise.";
+
 export const REGIME_COMING_LATER =
   "Market Regime (risk-on / risk-off context from macro, Fed policy and cross-market data) ships with the Global Intelligence module. Until then the terminal deliberately shows nothing rather than guessing.";
 
@@ -117,4 +140,7 @@ export const JOB_DESCRIPTIONS: Record<string, string> = {
   news_sync: "Fetches RSS feeds and clusters articles into events.",
   calculate_scores: "Recomputes combined scores and statuses.",
   evaluate_alerts: "Checks your alert rules against fresh data.",
+  calculate_regime: "Recomputes the market regime from trend, breadth and volatility.",
+  calculate_quant: "Recalculates momentum ranks, relative strength and anomalies.",
+  update_signal_returns: "Fills in what happened after past signals (validation data).",
 };

@@ -27,6 +27,11 @@ def build_provider(
         return CoinGeckoAdapter(api_key=api_key)
     if definition.name == "ccxt":
         return CCXTPublicAdapter()
+    if definition.name == "x" and has_secret:
+        token = (secret_values or {}).get("bearer_token") or (secret_values or {}).get("key", "")
+        from app.integrations.x_adapter import XAdapter
+
+        return XAdapter(bearer_token=token)
     if definition.name == "anthropic" and has_secret:
         api_key = (secret_values or {}).get("api_key", "")
         return AnthropicAdapter(api_key=api_key, model=get_settings().ai.ai_model)

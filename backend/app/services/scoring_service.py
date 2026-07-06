@@ -90,6 +90,14 @@ def _to_float(value: Any) -> float | None:
 
 
 async def calculate_all(session: AsyncSession, settings: Settings) -> dict[str, int]:
+    from app.services.quant_service import latest_quant_map
+    from app.services.regime_service import REGIME_ALIGNMENT, latest_regime
+
+    quant_map = await latest_quant_map(session)
+    regime_snapshot = await latest_regime(session)
+    macro_alignment = (
+        REGIME_ALIGNMENT.get(regime_snapshot.regime) if regime_snapshot else None
+    )
     tickers = await _latest_tickers(session)
     technical = await _technical_map(session)
     news_map = await news_service.news_scores_map(session)
@@ -125,6 +133,10 @@ async def calculate_all(session: AsyncSession, settings: Settings) -> dict[str, 
             technical_score=tech_row.technical_score if tech_row else None,
             technical_risk_flags=list(tech_row.risk_flags) if tech_row else [],
             news=news_map.get(asset.id),
+            quant_score=(
+                quant_map[asset.id].quant_score if asset.id in quant_map else None
+            ),
+            macro_alignment=macro_alignment,
         )
         result = combine(settings, score_input)
 
@@ -135,12 +147,27 @@ async def calculate_all(session: AsyncSession, settings: Settings) -> dict[str, 
                 )
             )
         ).scalar_one_or_none()
+        previous_status: str | None
         if row is None:
+            previous_row = (
+                await session.execute(
+                    select(AssetScore)
+                    .where(AssetScore.asset_id == asset.id)
+                    .order_by(AssetScore.timestamp.desc())
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            previous_status = previous_row.status if previous_row else None
             row = AssetScore(asset_id=asset.id, timestamp=bucket)
             session.add(row)
+        else:
+            previous_status = row.status
         row.technical_score = result.technical_score
         row.fundamental_score = result.fundamental_score
         row.news_score = result.news_score
+        row.quant_score = result.quant_score
+        row.macro_score = result.macro_score
+        row.social_score = result.social_score
         row.liquidity_score = result.liquidity_score
         row.risk_score = result.risk_score
         row.confidence_score = result.confidence_score
@@ -151,6 +178,32 @@ async def calculate_all(session: AsyncSession, settings: Settings) -> dict[str, 
         row.required_confirmation = result.required_confirmation
         row.risk_flags = result.risk_flags
         row.explanation = result.explanation
+
+        # Phase 12: every status TRANSITION becomes an immutable signal row
+        # with the features known right now (no retro-reconstruction).
+        if previous_status != result.status:
+            from app.services.backtest_service import record_signal
+
+            record_signal(
+                session,
+                asset_id=asset.id,
+                status=result.status,
+                signal_time=bucket,
+                entry_price=_to_float(ticker.price_usd),
+                features={
+                    "previous_status": previous_status,
+                    "overall_score": result.overall_score,
+                    "technical_score": result.technical_score,
+                    "liquidity_score": result.liquidity_score,
+                    "risk_score": result.risk_score,
+                    "confidence_score": result.confidence_score,
+                    "quant_score": result.quant_score,
+                    "regime": (
+                        regime_snapshot.regime if regime_snapshot else None
+                    ),
+                    "risk_flags": result.risk_flags,
+                },
+            )
         computed += 1
 
     await session.commit()
@@ -287,6 +340,8 @@ def _row_to_out(symbol: str, row: AssetScore) -> ScoreOut:
         technical_score=row.technical_score,
         fundamental_score=row.fundamental_score,
         news_score=row.news_score,
+        quant_score=row.quant_score,
+        macro_score=row.macro_score,
         liquidity_score=row.liquidity_score,
         risk_score=row.risk_score,
         confidence_score=row.confidence_score,

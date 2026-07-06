@@ -15,6 +15,9 @@ const ACTIONS: { job: string; label: string }[] = [
   { job: "news_sync", label: "Run News Sync" },
   { job: "calculate_scores", label: "Recalculate Scores" },
   { job: "evaluate_alerts", label: "Evaluate Alerts" },
+  { job: "calculate_regime", label: "Update Market Regime" },
+  { job: "calculate_quant", label: "Run Quant Metrics" },
+  { job: "update_signal_returns", label: "Update Signal Returns" },
 ];
 
 function ago(iso: string | null): string {

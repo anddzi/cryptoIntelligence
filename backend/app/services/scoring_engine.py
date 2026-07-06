@@ -22,11 +22,15 @@ from app.core.config import Settings
 STATUS_LADDER = ["Avoid", "High Risk", "Watch", "Needs Confirmation", "Potential Setup"]
 EXPERIMENTAL_BADGE = "Experimental / Needs Validation"
 
+# 10_SCORING §3 weights. Renormalized over available components — a
+# missing quant/macro module never punishes the asset, it just drops out.
 WEIGHTS = {
     "technical": 0.30,
     "news": 0.20,
     "fundamental": 0.15,
+    "quant": 0.15,
     "liquidity": 0.10,
+    "macro": 0.10,
 }
 RISK_PENALTY_WEIGHT = 0.25
 
@@ -49,6 +53,9 @@ class ScoreInput:
     technical_risk_flags: list[str] = field(default_factory=list)
     # News (Phase 6, may be absent)
     news: dict[str, Any] | None = None  # {score, sentiment, title, is_confirmed, is_rumor}
+    quant_score: int | None = None  # Phase 11
+    macro_alignment: int | None = None  # Phase 10 regime alignment
+    social_score: int | None = None  # informational only, not in overall
 
 
 @dataclass
@@ -56,6 +63,9 @@ class ScoreResult:
     technical_score: int | None
     fundamental_score: int | None
     news_score: int | None
+    quant_score: int | None
+    macro_score: int | None
+    social_score: int | None
     liquidity_score: int
     risk_score: int
     confidence_score: int
@@ -277,6 +287,10 @@ def combine(settings: Settings, data: ScoreInput) -> ScoreResult:
         components["fundamental"] = fund
     if news is not None:
         components["news"] = news
+    if data.quant_score is not None:
+        components["quant"] = data.quant_score
+    if data.macro_alignment is not None:
+        components["macro"] = data.macro_alignment
 
     # Renormalize over available components (approved decision #7)
     weight_sum = sum(WEIGHTS[name] for name in components)
@@ -393,6 +407,9 @@ def combine(settings: Settings, data: ScoreInput) -> ScoreResult:
         technical_score=data.technical_score,
         fundamental_score=fund,
         news_score=news,
+        quant_score=data.quant_score,
+        macro_score=data.macro_alignment,
+        social_score=data.social_score,
         liquidity_score=liq,
         risk_score=risk,
         confidence_score=confidence,
