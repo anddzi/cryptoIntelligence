@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { Nav } from "@/components/Nav";
+import { AppShell } from "@/components/shell/AppShell";
 import { TokenGate } from "@/components/TokenGate";
 
 export const metadata: Metadata = {
@@ -11,13 +11,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <body>
         <Providers>
-          <Nav />
-          <main className="mx-auto max-w-7xl px-6 py-8">
-            <TokenGate>{children}</TokenGate>
-          </main>
+          <TokenGate>
+            <AppShell>{children}</AppShell>
+          </TokenGate>
         </Providers>
       </body>
     </html>

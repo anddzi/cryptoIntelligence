@@ -1,0 +1,80 @@
+export const en = {
+  brand: { name: "Crypto Intelligence", tagline: "read-only decision support" },
+  nav: {
+    groupMain: "Main",
+    groupIntelligence: "Intelligence",
+    groupAdmin: "Admin",
+    overview: "Overview",
+    markets: "Markets",
+    news: "News",
+    watchlist: "Watchlist",
+    alerts: "Alerts",
+    regime: "Market Regime",
+    macro: "Macro",
+    social: "Social",
+    quant: "Quant",
+    validation: "Validation",
+    data: "Data & Jobs",
+    integrations: "Integrations",
+    settings: "Settings",
+  },
+  navDesc: {
+    overview: "What matters today",
+    markets: "Screener & liquidity",
+    news: "Market-moving intelligence",
+    watchlist: "Assets you follow",
+    alerts: "Your rules & history",
+    regime: "Risk-on / risk-off context",
+    macro: "Economic & policy events",
+    social: "Curated narratives",
+    quant: "Momentum, strength, anomalies",
+    validation: "Do the signals hold up?",
+    data: "Syncs, coverage, jobs",
+    integrations: "Providers & API keys",
+    settings: "Language, mode, safety",
+  },
+  topbar: {
+    dataFresh: "Data",
+    lock: "Lock",
+    language: "Language",
+    mode: "Mode",
+    simple: "Simple",
+    expert: "Expert",
+    modeHint:
+      "Simple mode focuses on plain-language summaries. Expert mode reveals all scores and raw details.",
+  },
+  common: {
+    loading: "Loading…",
+    none: "—",
+    experimental: "Experimental",
+    confirmed: "confirmed",
+    rumor: "rumor",
+    unconfirmed: "unconfirmed",
+    showMore: "Show more",
+    showLess: "Show less",
+    retry: "Retry",
+    comingInPatch: "Refined presentation arrives in a later update.",
+  },
+  token: {
+    title: "API token required",
+    body:
+      "Paste the AUTH_TOKEN from your backend .env. It is kept in memory only and never written to browser storage — you'll re-enter it after a refresh.",
+    placeholder: "Bearer token (min 32 chars)",
+    connect: "Connect",
+  },
+  freshness: {
+    justNow: "just now",
+    minAgo: "{n} min ago",
+    hAgo: "{n} h ago",
+    dAgo: "{n} d ago",
+    never: "never",
+    fresh: "Fresh",
+    stale: "Stale",
+    label: "Data freshness",
+  },
+} as const;
+
+// Widen literal values to `string` so translations aren't forced to equal
+// the exact English text, while keeping the KEY structure strict.
+type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+export type Dict = Widen<typeof en>;
