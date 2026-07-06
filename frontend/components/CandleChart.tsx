@@ -19,7 +19,7 @@ function emaSeries(values: { time: UTCTimestamp; value: number }[], span: number
 }
 
 const EMA_STYLES: { span: number; color: string }[] = [
-  { span: 20, color: "#38bdf8" },
+  { span: 20, color: "#2557e8" },
   { span: 50, color: "#f59e0b" },
   { span: 200, color: "#a78bfa" },
 ];
@@ -43,15 +43,15 @@ export function CandleChart({
     const chart = createChart(container, {
       height: 420,
       layout: {
-        background: { type: ColorType.Solid, color: "#121826" },
-        textColor: "#9ca3af",
+        background: { type: ColorType.Solid, color: "transparent" },
+        textColor: "#64748d",
       },
       grid: {
-        vertLines: { color: "#1f2937" },
-        horzLines: { color: "#1f2937" },
+        vertLines: { color: "rgba(100,116,141,0.14)" },
+        horzLines: { color: "rgba(100,116,141,0.14)" },
       },
-      timeScale: { borderColor: "#1f2937", timeVisible: true },
-      rightPriceScale: { borderColor: "#1f2937" },
+      timeScale: { borderColor: "rgba(100,116,141,0.25)", timeVisible: true },
+      rightPriceScale: { borderColor: "rgba(100,116,141,0.25)" },
     });
     chartRef.current = chart;
 
@@ -64,11 +64,11 @@ export function CandleChart({
     }));
 
     const candleSeries = chart.addCandlestickSeries({
-      upColor: "#10b981",
-      downColor: "#ef4444",
+      upColor: "#059669",
+      downColor: "#dc2626",
       borderVisible: false,
-      wickUpColor: "#10b981",
-      wickDownColor: "#ef4444",
+      wickUpColor: "#059669",
+      wickDownColor: "#dc2626",
     });
     candleSeries.setData(candles);
 
@@ -83,7 +83,7 @@ export function CandleChart({
       data.candles.map((candle, index) => ({
         time: candles[index].time,
         value: candle.volume ?? 0,
-        color: candle.close >= candle.open ? "#10b98144" : "#ef444444",
+        color: candle.close >= candle.open ? "#05966933" : "#dc262633",
       })),
     );
 
@@ -102,7 +102,7 @@ export function CandleChart({
     for (const level of supports ?? []) {
       candleSeries.createPriceLine({
         price: level,
-        color: "#10b98188",
+        color: "#05966999",
         lineStyle: 2,
         lineWidth: 1,
         title: "S",
@@ -111,7 +111,7 @@ export function CandleChart({
     for (const level of resistances ?? []) {
       candleSeries.createPriceLine({
         price: level,
-        color: "#ef444488",
+        color: "#dc262699",
         lineStyle: 2,
         lineWidth: 1,
         title: "R",
@@ -134,7 +134,7 @@ export function CandleChart({
 
   if (data.candles.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-gray-500">
+      <p className="py-12 text-center text-sm text-ink-muted">
         No candles stored for this timeframe yet.
       </p>
     );
@@ -142,8 +142,8 @@ export function CandleChart({
   return (
     <div>
       <div ref={containerRef} className="w-full" />
-      <div className="mt-2 flex gap-4 text-[11px] text-gray-500">
-        <span><span className="text-sky-400">—</span> EMA 20</span>
+      <div className="mt-2 flex gap-4 text-[11px] text-ink-muted">
+        <span><span className="text-brand">—</span> EMA 20</span>
         <span><span className="text-amber-500">—</span> EMA 50</span>
         <span><span className="text-violet-400">—</span> EMA 200</span>
         <span><span className="text-emerald-500">┄</span> support</span>

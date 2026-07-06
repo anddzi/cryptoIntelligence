@@ -6,7 +6,8 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { SCORE_EXPLAIN, STATUS_EXPLAIN } from "@/lib/glossary";
 import type { ScreenerResponse } from "@/lib/types";
-import { Card, EmptyState, InfoTip } from "@/components/ui";
+import { Button, Card, EmptyState, InfoTip } from "@/components/ui";
+import { PageHeader } from "@/components/PageHeader";
 import { ScreenerTable } from "@/components/ScreenerTable";
 
 type Filters = {
@@ -84,7 +85,7 @@ function Select({
   hint?: string;
 }) {
   return (
-    <label className="block text-sm text-slate-400">
+    <label className="block text-sm text-ink-muted">
       <span className="flex items-center gap-1.5">
         {label}
         {hint && <InfoTip text={hint} />}
@@ -92,7 +93,7 @@ function Select({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-terminal-border bg-terminal-bg px-2.5 py-2 text-[15px] text-slate-200"
+        className="mt-1 w-full rounded-lg border border-line bg-canvas px-2.5 py-2 text-[15px] text-ink"
       >
         <option value="">Any</option>
         {options.map((o) => (
@@ -119,7 +120,7 @@ function NumberInput({
   hint?: string;
 }) {
   return (
-    <label className="block text-sm text-slate-400">
+    <label className="block text-sm text-ink-muted">
       <span className="flex items-center gap-1.5">
         {label}
         {hint && <InfoTip text={hint} />}
@@ -129,7 +130,7 @@ function NumberInput({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-terminal-border bg-terminal-bg px-2.5 py-2 text-[15px] text-slate-200 placeholder:text-slate-600"
+        className="mt-1 w-full rounded-lg border border-line bg-canvas px-2.5 py-2 text-[15px] text-ink placeholder:text-ink-soft"
       />
     </label>
   );
@@ -147,12 +148,12 @@ function Toggle({
   hint?: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[15px] text-slate-300">
+    <label className="flex cursor-pointer items-center gap-2 text-[15px] text-ink">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-sky-500"
+        className="h-4 w-4 accent-brand"
       />
       {label}
       {hint && <InfoTip text={hint} />}
@@ -223,36 +224,38 @@ export default function ScreenerPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100">Screener</h1>
-          <p className="mt-1 text-[15px] text-slate-500">
-            Rank and filter tracked assets. Click any column header to sort.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowFilters((v) => !v)}
-          className="rounded-lg border border-terminal-border bg-terminal-panel px-4 py-2 text-[15px] font-medium text-slate-200 hover:border-sky-600"
-        >
-          Filters{activeCount ? ` · ${activeCount}` : ""} {showFilters ? "▴" : "▾"}
-        </button>
-      </div>
+      <PageHeader
+        title="Markets"
+        subtitle="Every tracked asset, ranked and filtered. Click a column header to sort; switch to Expert mode for the full score breakdown."
+        actions={
+          <Button variant="secondary" onClick={() => setShowFilters((v) => !v)}>
+            Filters{activeCount ? ` · ${activeCount}` : ""} {showFilters ? "▴" : "▾"}
+          </Button>
+        }
+      />
 
-      <div className="flex flex-wrap gap-2">
-        {PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            title={preset.hint}
-            onClick={() => set({ ...DEFAULTS, ...preset.apply })}
-            className="rounded-full border border-terminal-border bg-terminal-panel px-3.5 py-1.5 text-sm text-slate-300 hover:border-sky-600 hover:text-sky-300"
-          >
-            {preset.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-1.5 shadow-card">
+        {PRESETS.map((preset) => {
+          const isCurrent = JSON.stringify({ ...DEFAULTS, ...preset.apply }) === JSON.stringify(filters);
+          return (
+            <button
+              key={preset.label}
+              title={preset.hint}
+              onClick={() => set({ ...DEFAULTS, ...preset.apply })}
+              className={
+                isCurrent
+                  ? "rounded-xl bg-brand px-4 py-2 text-[14.5px] font-bold text-white shadow-card"
+                  : "rounded-xl px-4 py-2 text-[14.5px] font-semibold text-ink-muted hover:bg-surface-2 hover:text-ink"
+              }
+            >
+              {preset.label}
+            </button>
+          );
+        })}
         {activeCount > 0 && (
           <button
             onClick={() => set(DEFAULTS)}
-            className="rounded-full px-3.5 py-1.5 text-sm text-slate-500 hover:text-slate-300"
+            className="ml-auto rounded-xl px-4 py-2 text-[14px] font-semibold text-ink-soft hover:text-ink"
           >
             Reset
           </button>
@@ -350,7 +353,7 @@ export default function ScreenerPage() {
               placeholder="e.g. 0.01"
             />
           </div>
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-terminal-border/60 pt-4">
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-line/70 pt-4">
             <Toggle
               label="Major exchange only"
               hint="Only assets with a resolved Binance / Coinbase / Kraken pair."
@@ -388,7 +391,7 @@ export default function ScreenerPage() {
       )}
 
       {isLoading ? (
-        <p className="text-slate-400">Loading assets…</p>
+        <p className="text-ink-muted">Loading assets…</p>
       ) : error ? (
         <EmptyState title="Couldn't load the screener">{String(error)}</EmptyState>
       ) : !data?.rows.length ? (
@@ -398,7 +401,7 @@ export default function ScreenerPage() {
       ) : (
         <>
           <ScreenerTable rows={data.rows} sort={sort} order={order} onSort={onSort} />
-          <div className="flex items-center justify-between text-[15px] text-slate-400">
+          <div className="flex items-center justify-between text-[15px] text-ink-muted">
             <span>
               {data.total} asset{data.total === 1 ? "" : "s"} match
             </span>
@@ -406,14 +409,14 @@ export default function ScreenerPage() {
               <button
                 disabled={page === 0}
                 onClick={() => setPage((p) => p - 1)}
-                className="rounded-lg border border-terminal-border px-3.5 py-1.5 disabled:opacity-40"
+                className="rounded-lg border border-line px-3.5 py-1.5 disabled:opacity-40"
               >
                 ← Prev
               </button>
               <button
                 disabled={(page + 1) * limit >= data.total}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-lg border border-terminal-border px-3.5 py-1.5 disabled:opacity-40"
+                className="rounded-lg border border-line px-3.5 py-1.5 disabled:opacity-40"
               >
                 Next →
               </button>

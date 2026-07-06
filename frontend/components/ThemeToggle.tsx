@@ -9,7 +9,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Toggle theme"
       title={theme === "light" ? "Switch to dark" : "Switch to light"}
-      className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:border-brand/50 hover:text-ink"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-[17px] text-ink-muted hover:border-brand/60 hover:text-ink"
     >
       {theme === "light" ? "◐" : "◑"}
     </button>

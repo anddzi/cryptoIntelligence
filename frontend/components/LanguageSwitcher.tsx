@@ -9,7 +9,7 @@ export function LanguageSwitcher() {
       value={lang}
       onChange={(e) => setLang(e.target.value as typeof lang)}
       aria-label="Language"
-      className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] text-ink-muted hover:border-brand/50"
+      className="h-10 rounded-xl border border-line-strong bg-surface px-2.5 text-[14px] font-semibold text-ink hover:border-brand/60"
     >
       {LANGS.map((l) => (
         <option key={l.code} value={l.code}>

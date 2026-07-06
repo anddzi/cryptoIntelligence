@@ -19,7 +19,10 @@ const config: Config = {
         canvas: withVar("--c-canvas"),
         surface: withVar("--c-surface"),
         elevated: withVar("--c-elevated"),
-        line: withVar("--c-line"),
+        line: {
+          DEFAULT: withVar("--c-line"),
+          strong: withVar("--c-line-strong"),
+        },
         ink: {
           DEFAULT: withVar("--c-ink"),
           muted: withVar("--c-ink-muted"),
@@ -31,8 +34,16 @@ const config: Config = {
         },
         brand: {
           DEFAULT: withVar("--c-brand"),
+          strong: withVar("--c-brand-strong"),
           soft: withVar("--c-brand-soft"),
           ink: withVar("--c-brand-ink"),
+        },
+        rail: {
+          DEFAULT: withVar("--c-rail"),
+          2: withVar("--c-rail-2"),
+          line: withVar("--c-rail-line"),
+          ink: withVar("--c-rail-ink"),
+          muted: withVar("--c-rail-muted"),
         },
         signal: {
           good: withVar("--c-good"),
@@ -63,9 +74,10 @@ const config: Config = {
         "2xl": "1.125rem",
       },
       boxShadow: {
-        card: "0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06)",
-        raised: "0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.10)",
-        pop: "0 8px 40px rgb(15 23 42 / 0.16)",
+        card: "0 1px 2px rgb(15 27 51 / 0.05), 0 6px 20px rgb(15 27 51 / 0.07)",
+        raised: "0 2px 6px rgb(15 27 51 / 0.06), 0 16px 40px rgb(15 27 51 / 0.12)",
+        pop: "0 12px 48px rgb(15 27 51 / 0.18)",
+        rail: "inset -1px 0 0 rgb(var(--c-rail-line))",
       },
     },
   },

@@ -18,7 +18,7 @@ function stamp(iso: string | null): string {
 export function NewsEventCard({ event }: { event: NewsEvent }) {
   const why = WHY_IT_MATTERS[event.event_type ?? "other"];
   return (
-    <article className="rounded-xl border border-terminal-border bg-terminal-panel p-5">
+    <article className="rounded-xl border border-line bg-surface p-5">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Pill tone="neutral">{(event.event_type ?? "other").replace(/_/g, " ")}</Pill>
         {event.is_confirmed ? (
@@ -35,22 +35,22 @@ export function NewsEventCard({ event }: { event: NewsEvent }) {
         {event.sentiment && (
           <Pill tone={SENTIMENT_TONE[event.sentiment] ?? "neutral"}>{event.sentiment}</Pill>
         )}
-        <span className="ml-auto text-sm text-slate-500 tabular">
-          impact <span className="font-semibold text-slate-300">{event.impact_score ?? "—"}</span>
-          {" · "}conf <span className="font-semibold text-slate-300">{event.confidence_score ?? "—"}</span>
+        <span className="ml-auto text-sm text-ink-muted tabular">
+          impact <span className="font-semibold text-ink">{event.impact_score ?? "—"}</span>
+          {" · "}conf <span className="font-semibold text-ink">{event.confidence_score ?? "—"}</span>
         </span>
       </div>
 
-      <p className="text-[16px] font-medium leading-snug text-slate-100">{event.title}</p>
+      <p className="text-[16px] font-medium leading-snug text-ink">{event.title}</p>
 
       {why && (
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          <span className="font-semibold text-slate-500">Why it matters: </span>
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+          <span className="font-semibold text-ink-muted">Why it matters: </span>
           {why}
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-muted">
         {event.primary_source && <span>{event.primary_source}</span>}
         <span title={`First seen ${stamp(event.first_seen_at)}`}>
           updated {stamp(event.last_seen_at)}
@@ -61,7 +61,7 @@ export function NewsEventCard({ event }: { event: NewsEvent }) {
               key={asset.symbol}
               href={`/assets/${asset.symbol}`}
               title={asset.reason ?? undefined}
-              className="rounded-md border border-terminal-border px-2 py-0.5 font-medium text-sky-300 hover:bg-ink-800"
+              className="rounded-md border border-line px-2 py-0.5 font-medium text-brand-strong hover:bg-surface-2"
             >
               {asset.symbol}
             </Link>

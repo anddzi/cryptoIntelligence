@@ -15,13 +15,13 @@ const VERDICT_TONE: Record<string, "good" | "risk" | "neutral"> = {
 };
 
 function Window({ stats }: { stats: ValidationEntry["4h"] }) {
-  if (!stats) return <span className="text-slate-600">—</span>;
+  if (!stats) return <span className="text-ink-soft">—</span>;
   return (
     <span>
-      <span className={stats.win_rate >= 55 ? "text-emerald-300" : "text-slate-300"}>
+      <span className={stats.win_rate >= 55 ? "text-emerald-700" : "text-ink"}>
         {stats.win_rate}%
       </span>{" "}
-      <span className="text-slate-500">
+      <span className="text-ink-muted">
         ({stats.avg_return >= 0 ? "+" : ""}
         {stats.avg_return}% avg · n={stats.samples})
       </span>
@@ -70,15 +70,15 @@ export default function ValidationPage() {
   });
 
   const inputCls =
-    "mt-1 w-full rounded-lg border border-terminal-border bg-terminal-bg px-2.5 py-2 text-[15px] text-slate-200";
+    "mt-1 w-full rounded-lg border border-line bg-canvas px-2.5 py-2 text-[15px] text-ink";
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-100">
+        <h1 className="flex items-center gap-2.5 font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">
           Validation <InfoTip text={VALIDATION_EXPLAIN} />
         </h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           What actually happened after each signal. This is the honesty layer: until a
           signal type has enough validated history, everything stays labeled
           Experimental — and "Strong Setup" stays locked.
@@ -94,9 +94,9 @@ export default function ValidationPage() {
             the terminal has run for a while.
           </EmptyState>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-terminal-border">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="min-w-full text-[15px]">
-              <thead className="bg-ink-800 text-left text-sm text-slate-400">
+              <thead className="bg-surface-2 text-left text-sm text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Signal</th>
                   <th className="px-4 py-3 font-medium">Samples</th>
@@ -107,10 +107,10 @@ export default function ValidationPage() {
                   <th className="px-4 py-3 font-medium">Verdict</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-terminal-border">
+              <tbody className="divide-y divide-line">
                 {validation.data.map((entry) => (
                   <tr key={entry.signal_type}>
-                    <td className="px-4 py-2.5 font-medium text-slate-200">
+                    <td className="px-4 py-2.5 font-medium text-ink">
                       {entry.signal_type.replace("status:", "")}
                     </td>
                     <td className="px-4 py-2.5 tabular">{entry.samples}</td>
@@ -141,7 +141,7 @@ export default function ValidationPage() {
         />
         <Card>
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block text-sm text-slate-400">
+            <label className="block text-sm text-ink-muted">
               Status to test
               <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls}>
                 {["Potential Setup", "Needs Confirmation", "Watch", "High Risk", "Avoid"].map((s) => (
@@ -149,7 +149,7 @@ export default function ValidationPage() {
                 ))}
               </select>
             </label>
-            <label className="block text-sm text-slate-400">
+            <label className="block text-sm text-ink-muted">
               Min combined score (optional)
               <input
                 type="number"
@@ -159,7 +159,7 @@ export default function ValidationPage() {
                 className={inputCls}
               />
             </label>
-            <label className="block text-sm text-slate-400">
+            <label className="block text-sm text-ink-muted">
               Period (days)
               <input
                 type="number"
@@ -173,11 +173,11 @@ export default function ValidationPage() {
             <button
               onClick={() => create.mutate()}
               disabled={create.isPending}
-              className="rounded-lg bg-sky-500 px-4 py-2 text-[15px] font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+              className="rounded-lg bg-brand px-4 py-2 text-[15px] font-semibold text-white hover:bg-brand-strong disabled:opacity-40"
             >
               {create.isPending ? "Running…" : "Run backtest"}
             </button>
-            {formError && <span className="text-sm text-red-400">{formError}</span>}
+            {formError && <span className="text-sm text-red-600">{formError}</span>}
           </div>
         </Card>
       </section>
@@ -191,14 +191,14 @@ export default function ValidationPage() {
             {runs.data.map((run) => {
               const day = run.metrics["24h"] as { win_rate: number; avg_return: number; samples: number } | null;
               return (
-                <li key={run.run_id} className="rounded-xl border border-terminal-border bg-terminal-panel p-4">
+                <li key={run.run_id} className="rounded-xl border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[15px] font-semibold text-slate-200">{run.name}</span>
-                    <span className="text-sm text-slate-500 tabular">
+                    <span className="text-[15px] font-semibold text-ink">{run.name}</span>
+                    <span className="text-sm text-ink-muted tabular">
                       {new Date(run.created_at).toISOString().slice(0, 16).replace("T", " ")} UTC
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm text-slate-400">
+                  <p className="mt-1.5 text-sm text-ink-muted">
                     {String(run.metrics.signals_matched ?? 0)} of{" "}
                     {String(run.metrics.signals_considered ?? 0)} signals matched
                     {day

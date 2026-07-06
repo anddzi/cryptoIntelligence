@@ -20,8 +20,8 @@ function ago(iso: string | null): string {
 function Row({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="text-sm text-slate-400">{label}</span>
-      <span className={`text-sm font-medium ${warn ? "text-orange-300" : "text-slate-200"}`}>
+      <span className="text-sm text-ink-muted">{label}</span>
+      <span className={`text-sm font-medium ${warn ? "text-orange-700" : "text-ink"}`}>
         {value}
       </span>
     </div>
@@ -48,35 +48,35 @@ export function DataStatus() {
         title="Data Status"
         hint="When each background job last succeeded, and how much data the terminal is working with."
         right={
-          <Link href="/system" className="text-sm text-sky-400 hover:text-sky-300">
+          <Link href="/system" className="text-sm text-brand hover:text-brand-strong">
             System →
           </Link>
         }
       />
-      <div className="divide-y divide-terminal-border/60">
+      <div className="divide-y divide-line/70">
         <Row label="Market data" value={ago(data.last_market_sync)} warn={stale(data.last_market_sync)} />
         <Row label="Candles" value={ago(data.last_candle_sync)} warn={stale(data.last_candle_sync)} />
         <Row label="News" value={ago(data.last_news_sync)} warn={stale(data.last_news_sync)} />
         <Row label="Scores" value={ago(data.last_score_calculation)} warn={stale(data.last_score_calculation)} />
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-        <div className="rounded-lg bg-ink-800 p-3">
-          <div className="text-xl font-semibold text-slate-100 tabular">{data.tracked_assets}</div>
-          <div className="text-[11px] uppercase tracking-wide text-slate-500">assets</div>
+        <div className="rounded-lg bg-surface-2 p-3">
+          <div className="text-xl font-semibold text-ink tabular">{data.tracked_assets}</div>
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">assets</div>
         </div>
-        <div className="rounded-lg bg-ink-800 p-3">
-          <div className="text-xl font-semibold text-slate-100 tabular">
+        <div className="rounded-lg bg-surface-2 p-3">
+          <div className="text-xl font-semibold text-ink tabular">
             {data.candles_loaded.toLocaleString()}
           </div>
-          <div className="text-[11px] uppercase tracking-wide text-slate-500">candles</div>
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">candles</div>
         </div>
-        <div className="rounded-lg bg-ink-800 p-3">
-          <div className="text-xl font-semibold text-slate-100 tabular">{data.skipped_pairs}</div>
-          <div className="text-[11px] uppercase tracking-wide text-slate-500">skipped pairs</div>
+        <div className="rounded-lg bg-surface-2 p-3">
+          <div className="text-xl font-semibold text-ink tabular">{data.skipped_pairs}</div>
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">skipped pairs</div>
         </div>
       </div>
       {data.provider_warnings.length > 0 && (
-        <p className="mt-3 text-sm text-orange-300">
+        <p className="mt-3 text-sm text-orange-700">
           ⚠ {data.provider_warnings.length} provider warning
           {data.provider_warnings.length > 1 ? "s" : ""} — see System page.
         </p>

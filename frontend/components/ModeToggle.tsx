@@ -9,15 +9,15 @@ export function ModeToggle() {
   const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="inline-flex rounded-lg border border-line bg-surface p-0.5">
+      <span className="inline-flex rounded-xl border border-line-strong bg-surface-2 p-1">
         {(["simple", "expert"] as const).map((m) => (
           <button
             key={m}
             onClick={() => setMode(m)}
             className={
               mode === m
-                ? "rounded-md bg-brand px-2.5 py-1 text-[13px] font-semibold text-white"
-                : "rounded-md px-2.5 py-1 text-[13px] font-medium text-ink-muted hover:text-ink"
+                ? "rounded-lg bg-brand px-3 py-1.5 text-[14px] font-bold text-white shadow-card"
+                : "rounded-lg px-3 py-1.5 text-[14px] font-semibold text-ink-muted hover:text-ink"
             }
           >
             {m === "simple" ? t.topbar.simple : t.topbar.expert}

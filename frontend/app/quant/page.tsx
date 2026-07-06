@@ -16,9 +16,9 @@ function Table({
   columns: { key: string; label: string; render: (r: QuantData) => React.ReactNode }[];
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-terminal-border">
+    <div className="overflow-hidden rounded-xl border border-line">
       <table className="min-w-full text-[15px]">
-        <thead className="bg-ink-800 text-left text-sm text-slate-400">
+        <thead className="bg-surface-2 text-left text-sm text-ink-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Asset</th>
             {columns.map((c) => (
@@ -26,11 +26,11 @@ function Table({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-terminal-border">
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr key={row.symbol}>
               <td className="px-4 py-2.5">
-                <Link href={`/assets/${row.symbol}`} className="font-semibold text-slate-100 hover:text-sky-300">
+                <Link href={`/assets/${row.symbol}`} className="font-semibold text-ink hover:text-brand-strong">
                   {row.symbol}
                 </Link>
               </td>
@@ -64,8 +64,8 @@ export default function QuantPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">Quant</h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <h1 className="font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">Quant</h1>
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           Cross-sectional statistics over daily candles: momentum ranks, relative
           strength, correlation and anomalies. Descriptive and experimental —
           validation lives on the Validation page.
@@ -93,7 +93,7 @@ export default function QuantPage() {
                     key: "rs",
                     label: "RS vs BTC (7d)",
                     render: (r) => (
-                      <span className={r.relative_strength_btc! >= 0 ? "text-emerald-300" : "text-red-300"}>
+                      <span className={r.relative_strength_btc! >= 0 ? "text-emerald-700" : "text-red-600"}>
                         {r.relative_strength_btc! >= 0 ? "+" : ""}
                         {r.relative_strength_btc} pp
                       </span>
@@ -119,7 +119,7 @@ export default function QuantPage() {
                     key: "over",
                     label: "Overextension",
                     render: (r) => (
-                      <span className={(r.overextension_score ?? 0) >= 70 ? "text-orange-300" : "text-slate-300"}>
+                      <span className={(r.overextension_score ?? 0) >= 70 ? "text-orange-700" : "text-ink"}>
                         {r.overextension_score ?? "—"}
                       </span>
                     ),
@@ -141,12 +141,12 @@ export default function QuantPage() {
                   {data.anomalies.map((a) => (
                     <Card key={a.symbol}>
                       <div className="flex items-center justify-between">
-                        <Link href={`/assets/${a.symbol}`} className="text-[16px] font-semibold text-slate-100 hover:text-sky-300">
+                        <Link href={`/assets/${a.symbol}`} className="text-[16px] font-semibold text-ink hover:text-brand-strong">
                           {a.symbol}
                         </Link>
                         <Pill tone="risk">score {a.anomaly_score}</Pill>
                       </div>
-                      <p className="mt-1 text-sm text-slate-400">
+                      <p className="mt-1 text-sm text-ink-muted">
                         {(a.anomaly_type ?? "").replace(/_/g, " ")}
                       </p>
                     </Card>

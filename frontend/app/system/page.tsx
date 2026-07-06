@@ -89,8 +89,8 @@ export default function SystemPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">System</h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <h1 className="font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">System</h1>
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           Background jobs keep the terminal fresh on a schedule. You can also run any of
           them right now — no terminal commands needed.
         </p>
@@ -108,16 +108,16 @@ export default function SystemPage() {
               key={action.job}
               onClick={() => run.mutate(action.job)}
               disabled={run.isPending}
-              className="rounded-xl border border-terminal-border bg-terminal-panel p-4 text-left transition-colors hover:border-sky-600 disabled:opacity-50"
+              className="rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-brand/60 disabled:opacity-50"
             >
-              <div className="text-[15px] font-semibold text-slate-100">{action.label}</div>
-              <div className="mt-1 text-sm text-slate-500">{JOB_DESCRIPTIONS[action.job]}</div>
+              <div className="text-[15px] font-semibold text-ink">{action.label}</div>
+              <div className="mt-1 text-sm text-ink-muted">{JOB_DESCRIPTIONS[action.job]}</div>
             </button>
           ))}
         </div>
         {notice && (
           <p
-            className={`mt-3 text-[15px] ${notice.tone === "ok" ? "text-emerald-300" : "text-orange-300"}`}
+            className={`mt-3 text-[15px] ${notice.tone === "ok" ? "text-emerald-700" : "text-orange-700"}`}
           >
             {notice.text}
           </p>
@@ -128,7 +128,7 @@ export default function SystemPage() {
         <section className="grid gap-6 lg:grid-cols-2">
           <Card>
             <SectionTitle eyebrow="freshness" title="Last successful runs" />
-            <div className="divide-y divide-terminal-border/60 text-[15px]">
+            <div className="divide-y divide-line/70 text-[15px]">
               {(
                 [
                   ["Market data", d.last_market_sync],
@@ -140,8 +140,8 @@ export default function SystemPage() {
                 ] as const
               ).map(([label, iso]) => (
                 <div key={label} className="flex justify-between py-2">
-                  <span className="text-slate-400">{label}</span>
-                  <span className="font-medium text-slate-200">{ago(iso)}</span>
+                  <span className="text-ink-muted">{label}</span>
+                  <span className="font-medium text-ink">{ago(iso)}</span>
                 </div>
               ))}
             </div>
@@ -154,29 +154,29 @@ export default function SystemPage() {
               hint="Skipped pairs are assets that can't get candles from a major exchange — they still receive market data and news, but no technical score."
             />
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg bg-ink-800 p-4">
-                <div className="text-2xl font-semibold text-slate-100 tabular">{d.tracked_assets}</div>
-                <div className="text-sm text-slate-500">tracked assets</div>
+              <div className="rounded-lg bg-surface-2 p-4">
+                <div className="text-2xl font-semibold text-ink tabular">{d.tracked_assets}</div>
+                <div className="text-sm text-ink-muted">tracked assets</div>
               </div>
-              <div className="rounded-lg bg-ink-800 p-4">
-                <div className="text-2xl font-semibold text-slate-100 tabular">
+              <div className="rounded-lg bg-surface-2 p-4">
+                <div className="text-2xl font-semibold text-ink tabular">
                   {d.candles_loaded.toLocaleString()}
                 </div>
-                <div className="text-sm text-slate-500">candles loaded</div>
+                <div className="text-sm text-ink-muted">candles loaded</div>
               </div>
-              <div className="rounded-lg bg-ink-800 p-4">
-                <div className="text-2xl font-semibold text-slate-100 tabular">{d.skipped_pairs}</div>
-                <div className="text-sm text-slate-500">skipped pairs</div>
+              <div className="rounded-lg bg-surface-2 p-4">
+                <div className="text-2xl font-semibold text-ink tabular">{d.skipped_pairs}</div>
+                <div className="text-sm text-ink-muted">skipped pairs</div>
               </div>
-              <div className="rounded-lg bg-ink-800 p-4">
-                <div className="text-2xl font-semibold text-slate-100 tabular">
+              <div className="rounded-lg bg-surface-2 p-4">
+                <div className="text-2xl font-semibold text-ink tabular">
                   {d.stablecoins_excluded_from_setups}
                 </div>
-                <div className="text-sm text-slate-500">stablecoins (excluded)</div>
+                <div className="text-sm text-ink-muted">stablecoins (excluded)</div>
               </div>
             </div>
             {Object.keys(d.skip_reasons).length > 0 && (
-              <div className="mt-4 space-y-1.5 text-sm text-slate-500">
+              <div className="mt-4 space-y-1.5 text-sm text-ink-muted">
                 {Object.entries(d.skip_reasons).map(([reason, count]) => (
                   <div key={reason} className="flex justify-between gap-3">
                     <span>{SKIP_REASON_LABELS[reason] ?? reason.replace(/_/g, " ")}</span>
@@ -188,7 +188,7 @@ export default function SystemPage() {
             {d.provider_warnings.length > 0 && (
               <div className="mt-4 space-y-2">
                 {d.provider_warnings.map((warning) => (
-                  <p key={warning.provider} className="text-sm text-orange-300">
+                  <p key={warning.provider} className="text-sm text-orange-700">
                     ⚠ <span className="font-semibold">{warning.provider}</span>: {warning.error}
                   </p>
                 ))}
@@ -205,9 +205,9 @@ export default function SystemPage() {
             Run any job above, or wait for the scheduler — runs are recorded here automatically.
           </EmptyState>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-terminal-border">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="min-w-full text-[15px]">
-              <thead className="bg-ink-800 text-left text-sm text-slate-400">
+              <thead className="bg-surface-2 text-left text-sm text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Job</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -218,20 +218,20 @@ export default function SystemPage() {
                   <th className="px-4 py-3 font-medium">Notes</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-terminal-border">
+              <tbody className="divide-y divide-line">
                 {jobs.data.map((job, index) => (
                   <tr key={`${job.job_name}-${job.started_at}-${index}`}>
-                    <td className="px-4 py-2.5 font-medium text-slate-200">{job.label}</td>
+                    <td className="px-4 py-2.5 font-medium text-ink">{job.label}</td>
                     <td className="px-4 py-2.5">
                       <Pill tone={job.status === "success" ? "good" : "bad"}>{job.status}</Pill>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-400">{ago(job.started_at)}</td>
-                    <td className="px-4 py-2.5 text-slate-400 tabular">{duration(job.duration_ms)}</td>
-                    <td className="px-4 py-2.5 text-slate-400 tabular">
+                    <td className="px-4 py-2.5 text-ink-muted">{ago(job.started_at)}</td>
+                    <td className="px-4 py-2.5 text-ink-muted tabular">{duration(job.duration_ms)}</td>
+                    <td className="px-4 py-2.5 text-ink-muted tabular">
                       {job.records_processed ?? "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-500">{job.provider ?? "—"}</td>
-                    <td className="max-w-xs truncate px-4 py-2.5 text-sm text-orange-300/90">
+                    <td className="px-4 py-2.5 text-ink-muted">{job.provider ?? "—"}</td>
+                    <td className="max-w-xs truncate px-4 py-2.5 text-sm text-orange-700">
                       {job.error_message ?? ""}
                     </td>
                   </tr>

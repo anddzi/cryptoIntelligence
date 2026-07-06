@@ -3,54 +3,72 @@
 @tailwind utilities;
 
 /* ============================================================
-   Phase 12.5 design tokens — light-first, theme via variables.
-   Values are space-separated RGB channels for Tailwind alpha.
+   Phase 12.5 (1B) — "Intelligence rail" design tokens.
+   Identity: deep-navy command rail + bright briefing surfaces,
+   heavy confident sans, saturated readable signal chips.
    ============================================================ */
 :root,
 [data-theme="light"] {
-  --c-canvas: 247 249 252;      /* near-white, cool tint */
-  --c-surface: 255 255 255;     /* cards */
-  --c-surface-2: 244 247 251;   /* subtle raised bg */
-  --c-surface-3: 237 242 248;
+  --c-canvas: 243 245 249;      /* cool paper */
+  --c-surface: 255 255 255;
+  --c-surface-2: 246 248 252;
+  --c-surface-3: 238 242 248;
   --c-elevated: 255 255 255;
-  --c-line: 224 231 241;        /* subtle blue-gray border */
+  --c-line: 216 224 236;        /* visible, calm */
+  --c-line-strong: 198 209 226;
 
-  --c-ink: 15 27 51;            /* deep navy text */
-  --c-ink-muted: 82 98 127;     /* blue-gray muted */
-  --c-ink-soft: 128 143 170;
+  --c-ink: 15 27 51;            /* deep navy — primary text */
+  --c-ink-muted: 68 83 107;     /* slate-600 level — always readable */
+  --c-ink-soft: 100 116 141;    /* captions only */
 
-  --c-brand: 37 99 235;         /* vivid blue */
-  --c-brand-soft: 219 232 254;
+  --c-brand: 37 87 232;         /* confident blue */
+  --c-brand-strong: 26 63 176;
+  --c-brand-soft: 228 236 255;
   --c-brand-ink: 255 255 255;
 
-  --c-good: 16 158 96;
-  --c-info: 37 99 235;
-  --c-watch: 202 138 4;
-  --c-risk: 217 119 6;
+  /* Command rail (sidebar) — navy in BOTH themes: the brand anchor */
+  --c-rail: 12 25 48;
+  --c-rail-2: 18 35 63;
+  --c-rail-line: 32 52 84;
+  --c-rail-ink: 232 238 249;
+  --c-rail-muted: 158 177 208;
+
+  --c-good: 5 150 105;
+  --c-info: 37 87 232;
+  --c-watch: 180 83 9;
+  --c-risk: 194 65 12;
   --c-bad: 220 38 38;
 
-  --dot: 226 232 240;
+  --dot: 203 213 225;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --c-canvas: 8 12 22;
-  --c-surface: 17 24 39;
-  --c-surface-2: 20 28 46;
-  --c-surface-3: 26 36 58;
-  --c-elevated: 20 28 46;
-  --c-line: 37 51 74;
+  --c-canvas: 9 14 24;
+  --c-surface: 17 25 41;
+  --c-surface-2: 22 32 51;
+  --c-surface-3: 28 40 63;
+  --c-elevated: 22 32 51;
+  --c-line: 42 56 82;
+  --c-line-strong: 56 73 104;
 
-  --c-ink: 226 232 240;
-  --c-ink-muted: 148 163 195;
-  --c-ink-soft: 110 125 155;
+  --c-ink: 230 236 246;
+  --c-ink-muted: 158 173 199;
+  --c-ink-soft: 118 134 162;
 
-  --c-brand: 56 132 255;
+  --c-brand: 86 138 255;
+  --c-brand-strong: 120 162 255;
   --c-brand-soft: 30 47 82;
   --c-brand-ink: 255 255 255;
 
+  --c-rail: 10 20 38;
+  --c-rail-2: 16 30 54;
+  --c-rail-line: 30 48 78;
+  --c-rail-ink: 232 238 249;
+  --c-rail-muted: 158 177 208;
+
   --c-good: 52 211 153;
-  --c-info: 56 189 248;
+  --c-info: 96 165 250;
   --c-watch: 251 191 36;
   --c-risk: 251 146 60;
   --c-bad: 248 113 113;
@@ -59,6 +77,8 @@
   color-scheme: dark;
 }
 
+html { font-size: 16px; }
+
 body {
   background-color: rgb(var(--c-canvas));
   color: rgb(var(--c-ink));
@@ -66,43 +86,51 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* very subtle dotted texture */
-  background-image: radial-gradient(rgb(var(--dot) / 0.55) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgb(var(--dot) / 0.5) 1px, transparent 1px);
+  background-size: 24px 24px;
   background-attachment: fixed;
 }
 
+/* Display voice: heavy tight sans (deliberately NOT an editorial serif) */
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.022em;
 }
 
-table, .tabular {
-  font-variant-numeric: tabular-nums;
+/* Recurring identity motif: kicker with a short rule */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--c-brand));
+}
+.kicker::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(var(--c-brand));
 }
 
-::selection {
-  background: rgb(var(--c-brand) / 0.18);
-}
+table, .tabular { font-variant-numeric: tabular-nums; }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-[tabindex]:focus-visible {
+::selection { background: rgb(var(--c-brand) / 0.18); }
+
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(var(--c-canvas)), 0 0 0 4px rgb(var(--c-brand) / 0.55);
+  box-shadow: 0 0 0 2px rgb(var(--c-canvas)), 0 0 0 4px rgb(var(--c-brand) / 0.6);
   border-radius: 0.5rem;
 }
 
-/* Thin, quiet scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--c-line)) transparent;
-}
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-strong)) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb {
-  background: rgb(var(--c-line));
+  background: rgb(var(--c-line-strong));
   border-radius: 9999px;
   border: 3px solid transparent;
   background-clip: content-box;

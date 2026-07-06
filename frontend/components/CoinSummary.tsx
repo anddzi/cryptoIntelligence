@@ -8,7 +8,7 @@ import { EXPERIMENTAL_EXPLAIN } from "@/lib/glossary";
 function Block({
   title,
   items,
-  tone = "text-slate-300",
+  tone = "text-ink",
   hint,
 }: {
   title: string;
@@ -19,14 +19,14 @@ function Block({
   if (!items?.length) return null;
   return (
     <div>
-      <h4 className="mb-1 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-slate-500">
+      <h4 className="mb-1 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-ink-muted">
         {title}
         {hint && <InfoTip text={hint} />}
       </h4>
       <ul className={`space-y-1 text-[15px] leading-relaxed ${tone}`}>
         {items.map((line) => (
           <li key={line} className="flex gap-2">
-            <span className="text-slate-600">•</span>
+            <span className="text-ink-soft">•</span>
             <span>{line}</span>
           </li>
         ))}
@@ -40,23 +40,23 @@ function Block({
 export function CoinSummary({ data }: { data: ScoreData }) {
   const s = data.summary ?? {};
   return (
-    <Card className="border-l-4 border-l-sky-500/70">
+    <Card className="border-l-4 border-l-brand">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <StatusBadge status={data.status} size="lg" />
-        <span className="text-sm text-slate-500">
+        <span className="text-sm text-ink-muted">
           Combined {data.overall_score ?? "—"}/100 · confidence {data.confidence_score ?? "—"}/100
         </span>
       </div>
-      {s.what && <p className="text-[17px] font-medium leading-relaxed text-slate-100">{s.what}</p>}
-      {s.why && <p className="mt-1 text-[15px] leading-relaxed text-slate-400">{s.why}</p>}
+      {s.what && <p className="text-[17px] font-medium leading-relaxed text-ink">{s.what}</p>}
+      {s.why && <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">{s.why}</p>}
 
       {(s.hard_limits?.length ?? 0) > 0 && (
-        <div className="mt-4 rounded-lg border border-orange-900/60 bg-orange-950/30 p-3">
-          <h4 className="mb-1 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-orange-400">
+        <div className="mt-4 rounded-lg border border-orange-200 bg-orange-50 p-3">
+          <h4 className="mb-1 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-orange-700">
             Hard limits applied
             <InfoTip text="Deterministic safety caps. Nothing can lift them — not a perfect chart, and not the AI analysis." />
           </h4>
-          <ul className="space-y-1 text-[15px] text-orange-200/90">
+          <ul className="space-y-1 text-[15px] text-orange-800">
             {s.hard_limits!.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -65,8 +65,8 @@ export function CoinSummary({ data }: { data: ScoreData }) {
       )}
 
       <div className="mt-5 grid gap-x-8 gap-y-5 md:grid-cols-2">
-        <Block title="Working for it" items={s.working_for ?? []} tone="text-emerald-200/90" />
-        <Block title="Working against it" items={s.working_against ?? []} tone="text-orange-200/90" />
+        <Block title="Working for it" items={s.working_for ?? []} tone="text-emerald-800" />
+        <Block title="Working against it" items={s.working_against ?? []} tone="text-orange-800" />
         <Block
           title="Needs confirmation"
           items={s.needs_confirmation ?? []}
@@ -75,7 +75,7 @@ export function CoinSummary({ data }: { data: ScoreData }) {
         <Block
           title="Missing data"
           items={s.missing ?? []}
-          tone="text-slate-500"
+          tone="text-ink-muted"
           hint={EXPERIMENTAL_EXPLAIN}
         />
       </div>

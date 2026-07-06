@@ -48,13 +48,13 @@ export default function NewsPage() {
   });
 
   const inputCls =
-    "mt-1 w-full rounded-lg border border-terminal-border bg-terminal-bg px-2.5 py-2 text-[15px] text-slate-200 placeholder:text-slate-600";
+    "mt-1 w-full rounded-lg border border-line bg-canvas px-2.5 py-2 text-[15px] text-ink placeholder:text-ink-soft";
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">News Intelligence</h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <h1 className="font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">News Intelligence</h1>
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           Articles from multiple sources are clustered into events, classified, and scored
           for impact. Confirmed means a high-credibility source or two independent outlets —
           rumors are never dressed up as facts.
@@ -63,7 +63,7 @@ export default function NewsPage() {
 
       <Card>
         <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Asset
             <input
               value={asset}
@@ -72,7 +72,7 @@ export default function NewsPage() {
               className={inputCls}
             />
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Category
             <select value={eventType} onChange={(e) => setEventType(e.target.value)} className={inputCls}>
               <option value="">All categories</option>
@@ -81,7 +81,7 @@ export default function NewsPage() {
               ))}
             </select>
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Sentiment
             <select value={sentiment} onChange={(e) => setSentiment(e.target.value)} className={inputCls}>
               <option value="">Any</option>
@@ -91,7 +91,7 @@ export default function NewsPage() {
               <option value="mixed">Mixed</option>
             </select>
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Confirmation
             <select
               value={confirmation}
@@ -103,7 +103,7 @@ export default function NewsPage() {
               <option value="unconfirmed">Unconfirmed / rumors</option>
             </select>
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Min impact
             <input
               type="number"
@@ -115,7 +115,7 @@ export default function NewsPage() {
               className={inputCls}
             />
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Source
             <input
               value={source}
@@ -124,7 +124,7 @@ export default function NewsPage() {
               className={inputCls}
             />
           </label>
-          <label className="block text-sm text-slate-400">
+          <label className="block text-sm text-ink-muted">
             Time window
             <select value={windowHours} onChange={(e) => setWindowHours(e.target.value)} className={inputCls}>
               {WINDOWS.map((w) => (
@@ -136,7 +136,7 @@ export default function NewsPage() {
       </Card>
 
       {isLoading ? (
-        <p className="text-slate-400">Loading events…</p>
+        <p className="text-ink-muted">Loading events…</p>
       ) : error ? (
         <EmptyState title="Couldn't load news">{String(error)}</EmptyState>
       ) : !data?.length ? (

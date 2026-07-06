@@ -31,9 +31,9 @@ export function DataFreshnessPill() {
   return (
     <span
       title={t.freshness.label}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-ink-muted"
+      className="inline-flex h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-[14px] font-semibold text-ink"
     >
-      <span className={`h-2 w-2 rounded-full ${stale ? "bg-signal-risk" : "bg-signal-good"}`} />
+      <span className={`h-2.5 w-2.5 rounded-full ${stale ? "bg-orange-500" : "bg-emerald-500"}`} />
       {t.topbar.dataFresh} · {relative(last, t)}
     </span>
   );

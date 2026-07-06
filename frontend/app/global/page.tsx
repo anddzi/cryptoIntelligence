@@ -35,10 +35,10 @@ export default function GlobalPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">
+        <h1 className="font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">
           Global Intelligence
         </h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           The context layer: market regime, macro events and curated social narratives.
           Everything degrades gracefully — missing providers mean reduced confidence,
           never invented data.
@@ -60,9 +60,9 @@ export default function GlobalPage() {
             provider later fills this section and raises regime confidence.
           </EmptyState>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-terminal-border">
+          <div className="overflow-hidden rounded-xl border border-line">
             <table className="min-w-full text-[15px]">
-              <thead className="bg-ink-800 text-left text-sm text-slate-400">
+              <thead className="bg-surface-2 text-left text-sm text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Event</th>
                   <th className="px-4 py-3 font-medium">When</th>
@@ -71,11 +71,11 @@ export default function GlobalPage() {
                   <th className="px-4 py-3 font-medium">Actual</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-terminal-border">
+              <tbody className="divide-y divide-line">
                 {events.data.map((event, index) => (
                   <tr key={`${event.event_name}-${index}`}>
-                    <td className="px-4 py-2.5 text-slate-200">{event.event_name}</td>
-                    <td className="px-4 py-2.5 text-slate-400 tabular">
+                    <td className="px-4 py-2.5 text-ink">{event.event_name}</td>
+                    <td className="px-4 py-2.5 text-ink-muted tabular">
                       {event.scheduled_time
                         ? new Date(event.scheduled_time).toISOString().slice(0, 16).replace("T", " ")
                         : "—"}
@@ -83,8 +83,8 @@ export default function GlobalPage() {
                     <td className="px-4 py-2.5">
                       {event.importance ? "★".repeat(event.importance) : "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-400 tabular">{event.forecast ?? "—"}</td>
-                    <td className="px-4 py-2.5 text-slate-200 tabular">{event.actual ?? "—"}</td>
+                    <td className="px-4 py-2.5 text-ink-muted tabular">{event.forecast ?? "—"}</td>
+                    <td className="px-4 py-2.5 text-ink tabular">{event.actual ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -118,14 +118,14 @@ export default function GlobalPage() {
                   ) : (
                     <Pill tone="neutral">unconfirmed</Pill>
                   )}
-                  <span className="ml-auto text-sm text-slate-500">
+                  <span className="ml-auto text-sm text-ink-muted">
                     {narrative.posts_count} post{narrative.posts_count === 1 ? "" : "s"}
                     {narrative.top_source ? ` · @${narrative.top_source}` : ""}
                   </span>
                 </div>
-                <p className="text-[15px] leading-snug text-slate-200">{narrative.topic}…</p>
+                <p className="text-[15px] leading-snug text-ink">{narrative.topic}…</p>
                 {narrative.affected_assets.length > 0 && (
-                  <p className="mt-2 text-sm text-sky-300">
+                  <p className="mt-2 text-sm text-brand-strong">
                     {narrative.affected_assets.join(" · ")}
                   </p>
                 )}

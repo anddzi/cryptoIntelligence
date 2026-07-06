@@ -17,12 +17,12 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="flex items-center gap-2 font-display text-[32px] font-bold leading-tight text-ink md:text-[38px]">
+        <h1 className="flex items-center gap-2.5 font-display text-[36px] leading-[1.08] text-ink md:text-[44px]">
           {title}
           {hint && <InfoTip text={hint} />}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
+          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
             {subtitle}
           </p>
         )}

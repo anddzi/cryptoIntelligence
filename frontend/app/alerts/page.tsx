@@ -190,8 +190,8 @@ export default function AlertsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-100">Alerts</h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-slate-500">
+        <h1 className="font-display text-[34px] leading-[1.1] text-ink md:text-[40px]">Alerts</h1>
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
           Pick a template, optionally scope it to one asset, done. Rules are checked
           every 5 minutes with a cooldown so you're informed, not spammed. Alerts are
           decision support — never trade instructions.
@@ -206,10 +206,10 @@ export default function AlertsPage() {
             return (
               <Card
                 key={template.id}
-                className={open ? "border-sky-600" : "transition-colors hover:border-slate-600"}
+                className={open ? "border-sky-600" : "transition-colors hover:border-line-strong"}
               >
-                <h3 className="text-[16px] font-semibold text-slate-100">{template.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                <h3 className="text-[16px] font-semibold text-ink">{template.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
                   {template.description}
                 </p>
                 {open ? (
@@ -219,15 +219,15 @@ export default function AlertsPage() {
                         value={symbol}
                         onChange={(e) => setSymbol(e.target.value.toUpperCase())}
                         placeholder="Asset symbol (empty = any asset)"
-                        className="w-full rounded-lg border border-terminal-border bg-terminal-bg px-3 py-2 text-[15px] text-slate-200 placeholder:text-slate-600"
+                        className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-[15px] text-ink placeholder:text-ink-soft"
                       />
                     )}
-                    {formError && <p className="text-sm text-red-400">{formError}</p>}
+                    {formError && <p className="text-sm text-red-600">{formError}</p>}
                     <div className="flex gap-2">
                       <button
                         onClick={() => submit(template)}
                         disabled={create.isPending}
-                        className="rounded-lg bg-sky-500 px-4 py-2 text-[15px] font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+                        className="rounded-lg bg-brand px-4 py-2 text-[15px] font-semibold text-white hover:bg-brand-strong disabled:opacity-40"
                       >
                         {create.isPending ? "Creating…" : "Create alert"}
                       </button>
@@ -236,7 +236,7 @@ export default function AlertsPage() {
                           setOpenTemplate(null);
                           setFormError(null);
                         }}
-                        className="rounded-lg px-3 py-2 text-[15px] text-slate-400 hover:text-slate-200"
+                        className="rounded-lg px-3 py-2 text-[15px] text-ink-muted hover:text-ink"
                       >
                         Cancel
                       </button>
@@ -249,7 +249,7 @@ export default function AlertsPage() {
                       setSymbol("");
                       setFormError(null);
                     }}
-                    className="mt-4 rounded-lg border border-terminal-border px-4 py-2 text-[15px] font-medium text-sky-300 hover:border-sky-600"
+                    className="mt-4 rounded-lg border border-line px-4 py-2 text-[15px] font-medium text-brand-strong hover:border-brand/60"
                   >
                     Use template
                   </button>
@@ -267,9 +267,9 @@ export default function AlertsPage() {
             Pick any template above — the first one takes ten seconds.
           </EmptyState>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-terminal-border">
+          <div className="overflow-hidden rounded-xl border border-line">
             <table className="min-w-full text-[15px]">
-              <thead className="bg-ink-800 text-left text-sm text-slate-400">
+              <thead className="bg-surface-2 text-left text-sm text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Alert</th>
                   <th className="px-4 py-3 font-medium">Asset</th>
@@ -279,22 +279,22 @@ export default function AlertsPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-terminal-border">
+              <tbody className="divide-y divide-line">
                 {rules.data.map((rule) => (
                   <tr key={rule.alert_id}>
-                    <td className="px-4 py-3 font-medium text-slate-200">
+                    <td className="px-4 py-3 font-medium text-ink">
                       {TYPE_LABELS[rule.alert_type] ?? rule.alert_type}
                     </td>
-                    <td className="px-4 py-3 text-slate-400">
+                    <td className="px-4 py-3 text-ink-muted">
                       {rule.asset_symbol ?? "any"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-500">
+                    <td className="px-4 py-3 text-sm text-ink-muted">
                       {describeCondition(rule)}
                     </td>
-                    <td className="px-4 py-3 text-slate-400 tabular">
+                    <td className="px-4 py-3 text-ink-muted tabular">
                       {rule.cooldown_minutes} min
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-500 tabular">
+                    <td className="px-4 py-3 text-sm text-ink-muted tabular">
                       {rule.last_triggered_at
                         ? new Date(rule.last_triggered_at)
                             .toISOString()
@@ -308,15 +308,15 @@ export default function AlertsPage() {
                           onClick={() => toggle.mutate(rule)}
                           className={`rounded-lg border px-3 py-1 text-sm ${
                             rule.enabled
-                              ? "border-emerald-800 text-emerald-300"
-                              : "border-terminal-border text-slate-500"
+                              ? "border-emerald-200 text-emerald-700"
+                              : "border-line text-ink-muted"
                           }`}
                         >
                           {rule.enabled ? "On" : "Off"}
                         </button>
                         <button
                           onClick={() => remove.mutate(rule.alert_id)}
-                          className="rounded-lg border border-terminal-border px-3 py-1 text-sm text-red-400 hover:border-red-800"
+                          className="rounded-lg border border-line px-3 py-1 text-sm text-red-600 hover:border-red-200"
                         >
                           Delete
                         </button>
@@ -343,19 +343,19 @@ export default function AlertsPage() {
                 key={event.event_id}
                 className={`rounded-xl border p-4 ${
                   event.severity === "warning"
-                    ? "border-orange-900/70 bg-orange-950/25"
-                    : "border-terminal-border bg-terminal-panel"
+                    ? "border-orange-200 bg-orange-50"
+                    : "border-line bg-surface"
                 }`}
               >
                 <div className="flex justify-between gap-3">
-                  <span className="text-[15px] font-semibold text-slate-200">
+                  <span className="text-[15px] font-semibold text-ink">
                     {event.title}
                   </span>
-                  <span className="shrink-0 text-sm text-slate-500 tabular">
+                  <span className="shrink-0 text-sm text-ink-muted tabular">
                     {new Date(event.triggered_at).toISOString().slice(0, 16).replace("T", " ")} UTC
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{event.message}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{event.message}</p>
               </li>
             ))}
           </ul>

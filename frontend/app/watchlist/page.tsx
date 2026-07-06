@@ -25,32 +25,32 @@ export default function WatchlistPage() {
     },
   });
 
-  if (isLoading) return <p className="text-gray-400">Loading watchlist…</p>;
-  if (error) return <p className="text-red-400">{String(error)}</p>;
+  if (isLoading) return <p className="text-ink-muted">Loading watchlist…</p>;
+  if (error) return <p className="text-red-600">{String(error)}</p>;
 
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">Watchlist</h1>
       {!data?.length ? (
-        <p className="text-sm text-gray-500">
-          Empty. Star assets in the <Link href="/screener" className="text-terminal-accent">Screener</Link>.
+        <p className="text-sm text-ink-muted">
+          Empty. Star assets in the <Link href="/screener" className="text-brand">Screener</Link>.
           Watchlist assets get tier-1 candle coverage (15m/1h/4h/1d).
         </p>
       ) : (
-        <ul className="divide-y divide-terminal-border rounded-lg border border-terminal-border">
+        <ul className="divide-y divide-line rounded-lg border border-line">
           {data.map((item) => (
             <li key={item.asset_id} className="flex items-center gap-4 px-4 py-3 text-sm">
-              <Link href={`/assets/${item.symbol}`} className="w-40 font-medium hover:text-terminal-accent">
-                {item.symbol} <span className="text-gray-500">{item.name}</span>
+              <Link href={`/assets/${item.symbol}`} className="w-40 font-medium hover:text-brand">
+                {item.symbol} <span className="text-ink-muted">{item.name}</span>
               </Link>
               <span className="w-28">{fmtUsd(item.price, false)}</span>
               <span className={`w-20 ${pctClass(item.price_change_24h)}`}>
                 {fmtPct(item.price_change_24h)}
               </span>
-              <span className="flex-1 truncate text-gray-500">{item.note}</span>
+              <span className="flex-1 truncate text-ink-muted">{item.note}</span>
               <button
                 onClick={() => remove.mutate(item.asset_id)}
-                className="text-gray-500 hover:text-red-400"
+                className="text-ink-muted hover:text-red-600"
               >
                 Remove
               </button>

@@ -8,6 +8,7 @@ import { fmtPct, fmtUsd, pctClass } from "@/lib/format";
 import type { AssetDetail, CandleSeries, TechnicalData } from "@/lib/types";
 import { RiskFlags } from "@/components/RiskFlags";
 import { CandleChart } from "@/components/CandleChart";
+import { ChartFrame, TimeframeTabs } from "@/components/chart/ChartFrame";
 import { TechnicalCard } from "@/components/TechnicalCard";
 import { ScoreCard } from "@/components/ScoreCard";
 import { NewsEventCard } from "@/components/NewsEventCard";
@@ -21,8 +22,8 @@ const TIMEFRAMES = ["15m", "1h", "4h", "1d"] as const;
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-terminal-border bg-terminal-panel p-3">
-      <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
+    <div className="rounded-lg border border-line bg-surface p-3">
+      <div className="text-xs uppercase tracking-wide text-ink-muted">{label}</div>
       <div className="mt-1 text-sm font-semibold">{children}</div>
     </div>
   );
@@ -66,18 +67,18 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
     enabled: Boolean(token),
   });
 
-  if (detail.isLoading) return <p className="text-gray-400">Loading {symbol}…</p>;
-  if (detail.error) return <p className="text-red-400">{String(detail.error)}</p>;
+  if (detail.isLoading) return <p className="text-ink-muted">Loading {symbol}…</p>;
+  if (detail.error) return <p className="text-red-600">{String(detail.error)}</p>;
   const data = detail.data;
   if (!data) return null;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-2xl font-bold">{data.asset.symbol}</h1>
-        <span className="text-gray-500">{data.asset.name}</span>
+        <h1 className="font-display text-[32px] leading-[1.1] text-ink">{data.asset.symbol}</h1>
+        <span className="text-ink-muted">{data.asset.name}</span>
         {data.asset.market_cap_rank && (
-          <span className="rounded bg-terminal-panel px-2 py-0.5 text-xs text-gray-400">
+          <span className="rounded bg-surface px-2 py-0.5 text-xs text-ink-muted">
             Rank #{data.asset.market_cap_rank}
           </span>
         )}
@@ -111,30 +112,26 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
         </Stat>
       </div>
 
-      <section className="rounded-lg border border-terminal-border bg-terminal-panel p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">
-            {candles.data?.pair ?? data.asset.symbol}
-            {candles.data?.exchange ? ` · ${candles.data.exchange}` : ""}
-          </h2>
-          <div className="flex gap-1">
-            {TIMEFRAMES.map((tf) => (
-              <button
-                key={tf}
-                onClick={() => setTimeframe(tf)}
-                className={`rounded px-2 py-1 text-xs ${
-                  timeframe === tf
-                    ? "bg-terminal-accent text-black"
-                    : "border border-terminal-border text-gray-400 hover:text-white"
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
-        </div>
+      <ChartFrame
+        symbol={data.asset.symbol}
+        name={data.asset.name}
+        imageUrl={data.asset.image_url}
+        status={score.data?.status ?? null}
+        right={
+          <TimeframeTabs
+            value={timeframe}
+            options={[...TIMEFRAMES]}
+            onChange={(tf) => setTimeframe(tf as (typeof TIMEFRAMES)[number])}
+          />
+        }
+        footer={
+          candles.data
+            ? `${candles.data.pair} · ${candles.data.exchange}`
+            : undefined
+        }
+      >
         {candles.isLoading ? (
-          <p className="py-12 text-center text-sm text-gray-500">Loading candles…</p>
+          <p className="py-14 text-center text-[15px] text-ink-muted">Loading candles…</p>
         ) : candles.data ? (
           <CandleChart
             data={candles.data}
@@ -142,20 +139,20 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
             resistances={technical.data?.resistance_levels}
           />
         ) : (
-          <p className="py-12 text-center text-sm text-gray-500">No candle data.</p>
+          <p className="py-14 text-center text-[15px] text-ink-muted">No candle data.</p>
         )}
-      </section>
+      </ChartFrame>
 
       {score.data && <CoinSummary data={score.data} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {technical.isLoading ? (
-            <p className="text-sm text-gray-500">Computing technical analysis…</p>
+            <p className="text-sm text-ink-muted">Computing technical analysis…</p>
           ) : technical.data ? (
             <TechnicalCard data={technical.data} />
           ) : (
-            <div className="rounded-lg border border-terminal-border bg-terminal-panel p-4 text-sm text-gray-500">
+            <div className="rounded-lg border border-line bg-surface p-4 text-sm text-ink-muted">
               Technical analysis unavailable for this timeframe — no candles stored
               (tier-2 assets skip 15m by design).
             </div>
@@ -170,13 +167,13 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
           {score.data ? (
             <ScoreCard data={score.data} />
           ) : (
-            <div className="rounded-lg border border-terminal-border bg-terminal-panel p-4 text-xs text-gray-500">
+            <div className="rounded-lg border border-line bg-surface p-4 text-xs text-ink-muted">
               Combined score not computed yet — run the calculate_scores job.
             </div>
           )}
 
-          <div className="rounded-lg border border-terminal-border bg-terminal-panel p-4 text-xs text-gray-500">
-            <div className="mb-1 font-semibold text-gray-400">Market regime</div>
+          <div className="rounded-lg border border-line bg-surface p-4 text-xs text-ink-muted">
+            <div className="mb-1 font-semibold text-ink-muted">Market regime</div>
             {data.market_regime} (proper macro module arrives post-MVP)
           </div>
         </div>
@@ -190,7 +187,7 @@ export default function AssetPage({ params }: { params: Promise<{ symbol: string
             ))}
           </div>
         ) : (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-muted">
             No news events linked to this asset in the current window.
           </p>
         )}
